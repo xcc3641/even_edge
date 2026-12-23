@@ -1,0 +1,203 @@
+import 'package:even_rag/even_rag.dart';
+import 'package:flutter/material.dart';
+
+import 'bench.dart';
+import 'compare_page.dart';
+import 'settings.dart';
+import 'story_page.dart';
+
+void main() {
+  final query = Uri.base.queryParameters;
+  runApp(query['page'] == 'bench' ? const BenchApp() : ExampleApp(query));
+}
+
+class ExampleApp extends StatefulWidget {
+  const ExampleApp(this.query, {super.key});
+
+  final Map<String, String> query;
+
+  @override
+  State<ExampleApp> createState() => _ExampleAppState();
+}
+
+class _ExampleAppState extends State<ExampleApp> {
+  late final settings = Settings(widget.query);
+
+  @override
+  void dispose() {
+    settings.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'even_rag',
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData(
+      fontFamily: sans,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: ink,
+        primary: ink,
+        secondaryContainer: const Color(0xffececef),
+        onSecondaryContainer: ink,
+      ),
+      scaffoldBackgroundColor: Colors.white,
+      sliderTheme: const SliderThemeData(
+        trackHeight: 2,
+        showValueIndicator: ShowValueIndicator.never,
+        overlayShape: RoundSliderOverlayShape(overlayRadius: 16),
+        thumbShape: RoundSliderThumbShape(enabledThumbRadius: 7),
+      ),
+    ),
+    home: Scaffold(
+      body: SafeArea(
+        child: ListenableBuilder(
+          listenable: settings,
+          builder: (context, _) {
+            final page = SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(24, 32, 0, 48),
+              child: settings.story
+                  ? StoryPage(settings)
+                  : ComparePage(settings),
+            );
+            // Only the text, for pictures of it.
+            if (widget.query['controls'] == '0') return page;
+            return LayoutBuilder(
+              builder: (context, constraints) => constraints.maxWidth >= 900
+                  ? Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(child: page),
+                        const VerticalDivider(width: 1, color: hairline),
+                        SizedBox(width: 280, child: Controls(settings)),
+                      ],
+                    )
+                  : Column(
+                      children: [
+                        Expanded(child: page),
+                        const Divider(height: 1, color: hairline),
+                        SizedBox(
+                          height: constraints.maxHeight * 0.42,
+                          child: Controls(settings),
+                        ),
+                      ],
+                    ),
+            );
+          },
+        ),
+      ),
+    ),
+  );
+}
+
+class Controls extends StatelessWidget {
+  const Controls(this.settings, {super.key});
+
+  final Settings settings;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = settings;
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        _choice(s.story, {
+          false: 'Compare',
+          true: 'Story',
+        }, (v) => s.set(() => s.story = v)),
+        const SizedBox(height: 12),
+        _choice(s.font, {
+          serif: 'Serif',
+          sans: 'Sans',
+        }, (v) => s.set(() => s.font = v)),
+        const SizedBox(height: 12),
+        _choice(s.level, {
+          EvenRagLevel.natural: 'Natural',
+          EvenRagLevel.meticulous: 'Meticulous',
+        }, s.pick),
+        const SizedBox(height: 20),
+        _slider(
+          'Column',
+          '${s.width.round()}',
+          s.width,
+          Settings.minWidth,
+          Settings.maxWidth,
+          (v) => s.width = v,
+        ),
+        _slider(
+          'Text size',
+          '${s.size.round()}',
+          s.size,
+          12,
+          32,
+          (v) => s.set(() => s.size = v.roundToDouble()),
+        ),
+        _slider(
+          'Letter spacing, at most',
+          '±${s.tracking.round()}/1000 em',
+          s.tracking,
+          0,
+          20,
+          (v) => s.set(() => s.tracking = v.roundToDouble()),
+        ),
+        _slider(
+          'Word spacing, at most',
+          '±${s.wordSpacing.round()}%',
+          s.wordSpacing,
+          0,
+          20,
+          (v) => s.set(() => s.wordSpacing = v.roundToDouble()),
+        ),
+        const SizedBox(height: 8),
+        _switch('even_rag', s.even, (v) => s.set(() => s.even = v)),
+        if (!s.story)
+          _switch(
+            'Mark uneven lines',
+            s.marks,
+            (v) => s.set(() => s.marks = v),
+          ),
+      ],
+    );
+  }
+
+  Widget _choice<T>(T value, Map<T, String> all, ValueChanged<T> pick) =>
+      SegmentedButton<T>(
+        showSelectedIcon: false,
+        segments: [
+          for (final e in all.entries)
+            ButtonSegment(value: e.key, label: Text(e.value)),
+        ],
+        selected: {value},
+        onSelectionChanged: (v) => pick(v.single),
+      );
+
+  Widget _slider(
+    String name,
+    String shown,
+    double value,
+    double min,
+    double max,
+    ValueChanged<double> change,
+  ) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(name),
+          Text(shown, style: const TextStyle(color: quiet)),
+        ],
+      ),
+      Slider(value: value, min: min, max: max, label: name, onChanged: change),
+    ],
+  );
+
+  Widget _switch(String name, bool value, ValueChanged<bool> change) =>
+      SwitchListTile(
+        title: Text(name, style: const TextStyle(fontSize: 14)),
+        value: value,
+        onChanged: change,
+        contentPadding: EdgeInsets.zero,
+        dense: true,
+      );
+}

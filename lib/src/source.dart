@@ -189,3 +189,7 @@ InlineSpan asWords(InlineSpan span) {
     children: spelled,
   );
 }
+
+bool holdsStandIn(InlineSpan span) =>
+    // `visitChildren` goes on for as long as it is told true.
+    !span.visitChildren((child) => child is! EvenRagWidgetSpan);

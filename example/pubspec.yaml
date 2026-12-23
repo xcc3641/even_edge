@@ -1,0 +1,32 @@
+name: even_rag_example
+description: Tries even_rag on a page, with every setting live.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  even_rag:
+    path: ../
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: PT Serif
+      fonts:
+        - asset: fonts/PT_Serif-Web-Regular.ttf
+        - asset: fonts/PT_Serif-Web-Italic.ttf
+          style: italic
+    - family: Roboto
+      fonts:
+        - asset: fonts/Roboto-Regular.ttf
+        - asset: fonts/Roboto-Italic.ttf
+          style: italic
+        - asset: fonts/Roboto-Medium.ttf
+          weight: 500

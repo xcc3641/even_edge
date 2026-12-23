@@ -13,6 +13,7 @@ import 'words.dart';
 @immutable
 class EvenRagLine {
   const EvenRagLine({
+    required this.number,
     required this.start,
     required this.end,
     required this.width,
@@ -20,6 +21,10 @@ class EvenRagLine {
     this.letterSpacing = 0,
     this.wordSpacing = 0,
   });
+
+  /// Which line of the text this is, blank ones counted: its place in
+  /// [TextPainter.computeLineMetrics].
+  final int number;
 
   /// Where the line starts and ends in [EvenRagLayout.text], without the space
   /// it ends on.
@@ -258,7 +263,7 @@ class _MeasuredText {
   }
 
   /// Sets the lines for real, reads their widths back and nudges the tracking
-  /// until they land where they were meant to. Null, with the paragraphs to
+  /// until they land where they were meant to. Null, with the paragraph to
   /// blame in [failed], when the text does not break as planned.
   _Result? _settle(
     List<_Paragraph> paragraphs,
@@ -281,14 +286,15 @@ class _MeasuredText {
         }
         final limit = options.maxTracking / 1000 * p.measured!.em;
         for (final f in own) {
-          if (built.getLineNumberAt(f.start) != first ||
-              built.getLineNumberAt(f.end - 1) != first) {
+          if (first >= metrics.length || !_isOnLine(built, f, metrics[first])) {
+            built.dispose();
             failed.add(i);
-            break;
+            return null;
           }
-          final width = metrics[first++].width - (f.fillsHyphen ? f.fill : 0);
+          final width = metrics[first].width - (f.fillsHyphen ? f.fill : 0);
           lines.add(
             EvenRagLine(
+              number: first++,
               start: f.start,
               end: f.end,
               width: width,
@@ -309,10 +315,8 @@ class _MeasuredText {
             moved = true;
           }
         }
-        first = built.getLineNumberAt(p.end - 1)! + 1;
       }
       built.dispose();
-      if (failed.isNotEmpty) return null;
       if (!moved) return _Result(lines, pins, isEven: true);
     }
   }
@@ -342,8 +346,7 @@ class _MeasuredText {
     if (p.start == p.end) return first + 1;
     var at = p.start, line = first;
     while (at < p.end) {
-      final next = built.getLineBoundary(TextPosition(offset: at)).end;
-      final stop = math.min(math.max(next, at + 1), p.end);
+      final stop = math.min(_lineEnd(built, at), p.end);
       var end = stop;
       while (end > at && isSpace(source.text.codeUnitAt(end - 1))) {
         end--;
@@ -352,7 +355,13 @@ class _MeasuredText {
       final last = stop >= p.end;
       final pinned = !last && end < stop && maxWidth.isFinite;
       lines.add(
-        EvenRagLine(start: at, end: end, width: width, endsParagraph: last),
+        EvenRagLine(
+          number: line,
+          start: at,
+          end: end,
+          width: width,
+          endsParagraph: last,
+        ),
       );
       pins.add(
         LineFit(
@@ -367,6 +376,31 @@ class _MeasuredText {
       line++;
     }
     return line;
+  }
+
+  /// Where the line that starts at [start] ends.
+  ///
+  /// On the web `getLineBoundary` counts the offset a line ends at as part of
+  /// it, so the first character of a line gives the line before. The second
+  /// gives the right one, unless there is only one.
+  static int _lineEnd(ui.Paragraph built, int start) {
+    for (final offset in [start + 1, start]) {
+      final line = built.getLineBoundary(TextPosition(offset: offset));
+      if (line.start == start && line.end > start) return line.end;
+    }
+    return start + 1;
+  }
+
+  /// Whether all of [f] is on the line [metrics] describe.
+  ///
+  /// `getLineNumberAt` would say, but on the web it miscounts after any
+  /// character outside ASCII.
+  static bool _isOnLine(ui.Paragraph built, LineFit f, ui.LineMetrics metrics) {
+    final boxes = built.getBoxesForRange(f.start, f.end);
+    return boxes.isNotEmpty &&
+        boxes.every(
+          (b) => b.top <= metrics.baseline && b.bottom >= metrics.baseline,
+        );
   }
 
   static final _newline = RegExp('\r\n|[\n\r\v\f\u0085\u2028\u2029]');

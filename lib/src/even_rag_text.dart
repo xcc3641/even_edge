@@ -164,6 +164,7 @@ class _Setup {
   /// The span to draw at [maxWidth].
   InlineSpan at(double maxWidth, List<PlaceholderDimensions> widgets) {
     if (!pinned || !maxWidth.isFinite) return span;
+    if (!options.enabled && !holdsStandIn(span)) return span;
     EvenRagLayout lay(EvenRagOptions options) => EvenRagLayout.of(
       TextSpan(style: style, children: [span]),
       maxWidth: maxWidth,
