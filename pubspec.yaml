@@ -1,7 +1,7 @@
 name: even_edge
 description: >-
-  Evens out the ragged right edge of left-aligned English text by choosing
-  better line breaks and nudging letter and word spacing. Never changes a word.
+  Breaks lines of English text where they read best, for an even right edge and
+  no word left alone. Works like Text, and never changes a word.
 version: 0.1.0
 homepage: https://github.com/xcc3641/even_edge
 repository: https://github.com/xcc3641/even_edge
