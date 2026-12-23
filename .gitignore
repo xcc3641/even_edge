@@ -3,3 +3,6 @@ build/
 .DS_Store
 .idea/
 pubspec.lock
+.flutter-plugins-dependencies
+*.iml
+/coverage/

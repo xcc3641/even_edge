@@ -1,0 +1,79 @@
+import 'package:flutter/foundation.dart';
+
+/// How hard the rag is worked.
+enum EvenRagLevel {
+  /// Calm. Up to 10/1000 em of tracking and 10% of word space, and phrases
+  /// are rarely split.
+  natural(tracking: 10, wordSpacing: 10),
+
+  /// A near perfect edge. Up to 20/1000 em of tracking and 20% of word space.
+  meticulous(tracking: 20, wordSpacing: 20);
+
+  const EvenRagLevel({required this.tracking, required this.wordSpacing});
+
+  /// The level's own [EvenRagOptions.maxTracking].
+  final double tracking;
+
+  /// The level's own [EvenRagOptions.maxWordSpacing].
+  final double wordSpacing;
+}
+
+/// What the line breaker may do.
+@immutable
+class EvenRagOptions {
+  const EvenRagOptions({
+    this.enabled = true,
+    this.level = EvenRagLevel.meticulous,
+    double? maxTracking,
+    double? maxWordSpacing,
+    this.breakCompounds = true,
+  }) : assert(
+         maxTracking == null || (maxTracking >= 0 && maxTracking <= 20),
+         'maxTracking is 0 to 20, in 1/1000 em',
+       ),
+       assert(
+         maxWordSpacing == null ||
+             (maxWordSpacing >= 0 && maxWordSpacing <= 20),
+         'maxWordSpacing is 0 to 20, in percent of a space',
+       ),
+       _maxTracking = maxTracking,
+       _maxWordSpacing = maxWordSpacing;
+
+  /// Leaves the text exactly as Flutter sets it.
+  static const off = EvenRagOptions(enabled: false);
+
+  /// When false the text wraps as in a plain `Text`.
+  final bool enabled;
+
+  final EvenRagLevel level;
+
+  final double? _maxTracking;
+  final double? _maxWordSpacing;
+
+  /// How far letter spacing may move from the text's own, either way, in
+  /// 1/1000 em (0 to 20). Defaults to the level's.
+  double get maxTracking => _maxTracking ?? level.tracking;
+
+  /// How far a word space may grow or shrink, in percent of a normal space
+  /// (0 to 20). Defaults to the level's.
+  double get maxWordSpacing => _maxWordSpacing ?? level.wordSpacing;
+
+  /// Whether a line may end after the hyphen of a compound ("well-known").
+  ///
+  /// Turn it off when words are swapped for `EvenRagWidgetSpan`s: a widget
+  /// cannot be split over two lines, so a compound that was would jump.
+  final bool breakCompounds;
+
+  @override
+  bool operator ==(Object other) =>
+      other is EvenRagOptions &&
+      other.enabled == enabled &&
+      other.level == level &&
+      other.maxTracking == maxTracking &&
+      other.maxWordSpacing == maxWordSpacing &&
+      other.breakCompounds == breakCompounds;
+
+  @override
+  int get hashCode =>
+      Object.hash(enabled, level, maxTracking, maxWordSpacing, breakCompounds);
+}
