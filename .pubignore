@@ -1,0 +1,16 @@
+# .pubignore replaces .gitignore in this directory, so its rules are repeated.
+.dart_tool/
+build/
+.DS_Store
+.idea/
+pubspec.lock
+.flutter-plugins-dependencies
+*.iml
+/coverage/
+
+# The picture in the README lives on GitHub; pub.dev finds it through the
+# repository field.
+/doc/
+
+# Needs a copy of the original to run.
+/tool/
