@@ -1,14 +1,14 @@
 // Runs the original Good Rag engine on fixed word widths and records what it
 // decides, so test/parity_test.dart can hold the Dart port to it.
 //
-//   node tool/parity/export.mjs <good-rag clone> <paragraphs.json> > test/fixtures/parity.json
+//   node tool/parity/export.mjs <good-rag clone> > test/fixtures/parity.json
 //
 // The engine normally measures with a browser canvas. Here a stand-in canvas
 // adds up glyph advances (advances.json), so both sides see the same numbers.
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
-const [clone, paragraphsPath] = process.argv.slice(2);
+const clone = process.argv[2];
 const read = (p) => readFileSync(p, 'utf8');
 const here = new URL('.', import.meta.url).pathname;
 const advances = JSON.parse(read(here + 'advances.json'));
@@ -29,7 +29,7 @@ const source = ['rag-core.jsxinc', 'runtime.js'].map((f) => read(`${clone}/src/$
   + '\nreturn GoodRagEngine;';
 const engine = new Function('document', 'module', source)(document, undefined);
 
-const paragraphs = [...JSON.parse(read(paragraphsPath)), ...JSON.parse(read(here + 'edge_cases.json'))];
+const paragraphs = [...JSON.parse(read(here + 'paragraphs.json')), ...JSON.parse(read(here + 'edge_cases.json'))];
 const fonts = [['Georgia', 18], ['Arial', 16]];
 const measures = [280, 345, 560];
 const settings = [
