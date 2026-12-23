@@ -2,6 +2,8 @@ import 'package:even_edge/even_edge.dart';
 import 'package:flutter/material.dart';
 
 import 'bench.dart';
+import 'cases.dart';
+import 'cases_page.dart';
 import 'compare_page.dart';
 import 'settings.dart';
 import 'story_page.dart';
@@ -60,9 +62,11 @@ class _ExampleAppState extends State<ExampleApp> {
           builder: (context, _) {
             final page = SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(24, 32, 0, 48),
-              child: settings.story
-                  ? StoryPage(settings)
-                  : ComparePage(settings),
+              child: switch (settings.view) {
+                Show.compare => ComparePage(settings),
+                Show.cases => CasesPage(settings),
+                Show.story => StoryPage(settings),
+              },
             );
             // Only the text, for pictures of it.
             if (widget.query['controls'] == '0') return page;
@@ -105,17 +109,26 @@ class Controls extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        _choice(s.story, {
-          false: 'Compare',
-          true: 'Story',
-        }, (v) => s.set(() => s.story = v)),
+        _choice(s.view, {
+          Show.compare: 'Compare',
+          Show.cases: 'Cases',
+          Show.story: 'Story',
+        }, (v) => s.set(() => s.view = v)),
+        if (s.view == Show.cases) ...[
+          const SizedBox(height: 12),
+          _choice(s.group, {
+            for (final group in cases.keys) group: group,
+          }, (v) => s.set(() => s.group = v)),
+        ],
         const SizedBox(height: 12),
         _choice(s.font, {
           serif: 'Serif',
           sans: 'Sans',
+          round: 'Round',
         }, (v) => s.set(() => s.font = v)),
         const SizedBox(height: 12),
         _choice(s.level, {
+          EvenEdgeLevel.calm: 'Calm',
           EvenEdgeLevel.natural: 'Natural',
           EvenEdgeLevel.meticulous: 'Meticulous',
         }, s.pick),
@@ -136,25 +149,28 @@ class Controls extends StatelessWidget {
           32,
           (v) => s.set(() => s.size = v.roundToDouble()),
         ),
-        _slider(
-          'Letter spacing, at most',
-          '±${s.tracking.round()}/1000 em',
-          s.tracking,
-          0,
-          20,
-          (v) => s.set(() => s.tracking = v.roundToDouble()),
-        ),
-        _slider(
-          'Word spacing, at most',
-          '±${s.wordSpacing.round()}%',
-          s.wordSpacing,
-          0,
-          20,
-          (v) => s.set(() => s.wordSpacing = v.roundToDouble()),
-        ),
+        // Calm never touches spacing.
+        if (s.level != EvenEdgeLevel.calm) ...[
+          _slider(
+            'Letter spacing, at most',
+            '±${s.tracking.round()}/1000 em',
+            s.tracking,
+            0,
+            20,
+            (v) => s.set(() => s.tracking = v.roundToDouble()),
+          ),
+          _slider(
+            'Word spacing, at most',
+            '±${s.wordSpacing.round()}%',
+            s.wordSpacing,
+            0,
+            20,
+            (v) => s.set(() => s.wordSpacing = v.roundToDouble()),
+          ),
+        ],
         const SizedBox(height: 8),
         _switch('even_edge', s.even, (v) => s.set(() => s.even = v)),
-        if (!s.story)
+        if (s.view == Show.compare)
           _switch(
             'Mark uneven lines',
             s.marks,
@@ -167,6 +183,12 @@ class Controls extends StatelessWidget {
   Widget _choice<T>(T value, Map<T, String> all, ValueChanged<T> pick) =>
       SegmentedButton<T>(
         showSelectedIcon: false,
+        style: const ButtonStyle(
+          padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 4)),
+          textStyle: WidgetStatePropertyAll(
+            TextStyle(fontFamily: sans, fontSize: 13),
+          ),
+        ),
         segments: [
           for (final e in all.entries)
             ButtonSegment(value: e.key, label: Text(e.value)),

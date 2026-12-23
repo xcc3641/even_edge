@@ -41,8 +41,7 @@ class _Column extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final options = even ? settings.options : EvenEdgeOptions.off;
-    // The small line between paragraphs is the space between them. Setting
-    // them in one text gives them one edge.
+    // The small line between paragraphs is the space between them.
     final span = TextSpan(
       style: settings.style,
       children: [

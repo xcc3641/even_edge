@@ -1,25 +1,31 @@
 /// Written for this example.
 const passages = [
-  'The night ferry carries more bread than people. It leaves at ten with '
-      'forty crates of rolls still warm from the bakery on Quay Street, and '
-      'for the first hour the whole lower deck smells like a kitchen. The '
-      'crew say you can tell a new passenger by the way they keep walking in '
-      'circles, looking for a café that is not there.',
-  'My grandmother kept every key she was ever given. They hung on a board '
-      'behind the pantry door, in no order that she would explain, and most '
-      'of them opened nothing in the house. When I asked her why she did not '
-      'throw the old ones out, she said that a lock might turn up one day, '
-      'and then who would look foolish?',
-  'It takes about nine minutes to walk from one end of the island to the '
-      'other, or a whole afternoon if you stop to talk. There is one shop, '
-      'one phone box and a school with 7 children in it. In winter the wind '
-      'comes straight off the water and leans on every door in the street, '
-      'as if it had forgotten which one was its own.',
-  'Nobody could say who had left the piano in the park. It stood under the '
-      'lime trees with a tarpaulin over its shoulders, slightly out of tune '
-      'and perfectly polite about it. By the end of the week there was a '
-      'stool, then a jar for coins, then a small and loyal audience that met '
-      'there each evening at six.',
+  'The piano on platform two had been out of tune since the floods. '
+      'People played it anyway. In the morning it was scales, at lunch it '
+      'was love songs, and late at night, when the last train had gone, it '
+      'was the cleaner, Mr. Duarte, who only knew one tune.',
+  'One night a woman with a suitcase sat down to listen. She did not '
+      'clap at the end. She opened the suitcase, and inside it were '
+      'eighty-eight small hammers, all wrapped in felt. “May I?” she said.',
+  'It took her until sunrise. When he played his tune again, it was a '
+      'different one altogether.',
+  '“Quick!” shouted Bea. “It’s getting away!” The pancake had rolled off '
+      'the table, out of the kitchen and halfway down the hall. Dad ran '
+      'after it with the pan. The dog ran after Dad. I ran after the dog, '
+      'because nobody else was going to.',
+  'Down the steps it went, one, two, three, four. It rolled past the '
+      'postbox and past Miss Okafor, who lifted her hat to it. At the corner '
+      'it stopped, as if it was not sure of the way, and then it turned left '
+      'towards the river.',
+  '“Let it go,” said Dad, puffing. “That one has plans.”',
+  'My grandmother’s map of the town has no streets on it, only smells. '
+      'Here is the bread, here is the tar, and here is the wall where the '
+      'jasmine used to be. She drew it for me when her eyes got bad. She '
+      'said it was the only sort she could still read.',
+  'I took it out one Saturday to see if it was any good. I shut my eyes '
+      'at the gate and followed the soap as far as the bridge. Then I turned '
+      'right at the coffee. I walked into two bins and a bishop, but I did '
+      'not get lost, not even once.',
 ];
 
 /// A page of a story, for the page with everything on it.

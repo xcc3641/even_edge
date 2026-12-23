@@ -1,8 +1,13 @@
 import 'package:even_edge/even_edge.dart';
 import 'package:flutter/material.dart';
 
+import 'cases.dart';
+
 const serif = 'PT Serif';
 const sans = 'Roboto';
+const round = 'Varela Round';
+
+enum Show { compare, cases, story }
 
 const ink = Color(0xff1c1c1e);
 const quiet = Color(0xff77777c);
@@ -10,17 +15,18 @@ const hairline = Color(0xffe2e2e5);
 const mark = Color(0xffe5484d);
 
 /// Everything the controls change. Starts from the address bar, so a view can
-/// be linked to: `?page=story&width=343&size=18&font=sans`.
+/// be linked to: `?page=cases&group=Sizes&width=343&font=round`.
 class Settings extends ChangeNotifier {
   Settings(Map<String, String> query)
-    : story = query['page'] == 'story',
-      font = query['font'] == 'sans' ? sans : serif,
+    : view = Show.values.asNameMap()[query['page']] ?? Show.compare,
+      group = query['group'] ?? cases.keys.first,
+      font = const {'sans': sans, 'round': round}[query['font']] ?? serif,
       _width = double.tryParse(query['width'] ?? '') ?? 343,
       size = double.tryParse(query['size'] ?? '') ?? 18,
       level =
           EvenEdgeLevel.values.asNameMap()[query['level']] ??
-          EvenEdgeLevel.natural,
-      marks = query['marks'] != '0',
+          EvenEdgeLevel.calm,
+      marks = query['marks'] == '1',
       even = query['even'] != '0' {
     tracking = double.tryParse(query['track'] ?? '') ?? level.tracking;
     wordSpacing = double.tryParse(query['space'] ?? '') ?? level.wordSpacing;
@@ -28,7 +34,10 @@ class Settings extends ChangeNotifier {
 
   static const minWidth = 200.0, maxWidth = 720.0;
 
-  bool story;
+  Show view;
+
+  /// Which cases are shown.
+  String group;
   String font;
   double size;
   EvenEdgeLevel level;

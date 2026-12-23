@@ -7,7 +7,7 @@ import 'passages.dart';
 import 'settings.dart';
 
 /// Times one 200-word paragraph, then drags its column and counts frames.
-/// Open with `?page=bench`, or `?page=bench&level=meticulous`.
+/// Open with `?page=bench`, or `?page=bench&level=natural`.
 class BenchApp extends StatefulWidget {
   const BenchApp({super.key, required this.level});
 

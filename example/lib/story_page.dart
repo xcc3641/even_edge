@@ -2,6 +2,7 @@ import 'package:even_edge/even_edge.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import 'cases.dart';
 import 'compare_page.dart';
 import 'passages.dart';
 import 'settings.dart';
@@ -73,7 +74,7 @@ class _StoryPageState extends State<StoryPage> {
               text: _word(token, style, first: at == 0),
               builder: (_, word) => GestureDetector(
                 onTap: () => _toggle(at),
-                child: _Highlight(child: Text.rich(word)),
+                child: Highlight(child: Text.rich(word)),
               ),
             ),
           );
@@ -145,32 +146,6 @@ class _StoryPageState extends State<StoryPage> {
       },
     );
   }
-}
-
-class _Highlight extends StatelessWidget {
-  const _Highlight({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Stack(
-    clipBehavior: Clip.none,
-    children: [
-      Positioned(
-        left: -3,
-        right: -3,
-        top: 2,
-        bottom: 1,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: const Color(0xffffd84d),
-            borderRadius: BorderRadius.circular(5),
-          ),
-        ),
-      ),
-      child,
-    ],
-  );
 }
 
 /// Draws a rule under every line, measuring the text a second time.

@@ -30,3 +30,6 @@ flutter:
           style: italic
         - asset: fonts/Roboto-Medium.ttf
           weight: 500
+    - family: Varela Round
+      fonts:
+        - asset: fonts/VarelaRound-Regular.ttf
