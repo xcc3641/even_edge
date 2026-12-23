@@ -28,7 +28,7 @@ double _bondCost(Bond bond) => switch (bond) {
   Bond.tail => 5.5,
   Bond.compound => 5,
   Bond.compoundStub => 10,
-  Bond.title => 10,
+  Bond.pair => 40,
   Bond.enumerator => 14,
 };
 

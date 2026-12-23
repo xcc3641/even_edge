@@ -2,19 +2,18 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-import 'layout.dart';
 import 'options.dart';
-import 'source.dart';
+import 'setup.dart';
 import 'widget_span.dart';
 
 /// Left-aligned English text with an even right edge.
 ///
-/// Takes what `Text` takes and draws it with `Text`. Only where lines end, and
-/// the letter and word spacing that gets them there, differ. The words, and
-/// what is copied or read aloud, stay the same.
+/// Takes what `Text` takes and draws it with `Text`. Only where lines end
+/// differs, and with levels other than [EvenEdgeLevel.calm] the letter and word
+/// spacing too. The words, and what is copied or read aloud, stay the same.
 ///
-/// Newlines separate paragraphs. Paragraphs in one [EvenEdgeText] share one
-/// right edge.
+/// Newlines separate paragraphs. While text is being written, by adding to the
+/// end of it, the lines that are full stay as they are.
 ///
 /// Falls back to plain `Text` layout when [options] are off, the text is not
 /// left-aligned left-to-right, it does not fit in [maxLines], its width is
@@ -98,13 +97,8 @@ class EvenEdgeText extends StatefulWidget {
   }
 }
 
-/// What was last shown, for text that is still being written.
-class _Shown {
-  EvenEdgeLayout? layout;
-}
-
 class _EvenEdgeTextState extends State<EvenEdgeText> {
-  final _shown = _Shown();
+  final _shown = Shown();
 
   @override
   Widget build(BuildContext context) {
@@ -129,16 +123,15 @@ class _EvenEdgeTextState extends State<EvenEdgeText> {
     }
     final direction = textDirection ?? Directionality.of(context);
     final fits =
-        direction == TextDirection.ltr &&
-        switch (textAlign ?? defaults.textAlign ?? TextAlign.start) {
-          TextAlign.left || TextAlign.start => true,
-          _ => false,
-        } &&
+        Setup.suits(
+          direction,
+          textAlign ?? defaults.textAlign ?? TextAlign.start,
+        ) &&
         defaults.softWrap &&
         MediaQuery.maybeLetterSpacingOverrideOf(context) == null &&
         MediaQuery.maybeWordSpacingOverrideOf(context) == null;
     return _RagBuilder(
-      setup: _Setup(
+      setup: Setup(
         span: textSpan ?? TextSpan(text: data),
         style: look,
         options: fits ? options : EvenEdgeOptions.off,
@@ -156,120 +149,6 @@ class _EvenEdgeTextState extends State<EvenEdgeText> {
       ),
       draw: widget._text,
     );
-  }
-}
-
-/// Everything the layout depends on besides the width.
-class _Setup {
-  _Setup({
-    required this.span,
-    required this.style,
-    required this.options,
-    required this.pinned,
-    required this.textScaler,
-    required this.locale,
-    required this.maxLines,
-    required this.strutStyle,
-    required this.textHeightBehavior,
-    required this.textDirection,
-    required this.shown,
-  });
-
-  final InlineSpan span;
-  final TextStyle style;
-  final EvenEdgeOptions options;
-
-  /// Whether lines may be pinned at all, even when they are Flutter's own.
-  final bool pinned;
-  final TextScaler textScaler;
-  final Locale? locale;
-  final int? maxLines;
-  final StrutStyle? strutStyle;
-  final TextHeightBehavior? textHeightBehavior;
-  final TextDirection textDirection;
-  final _Shown shown;
-
-  /// The span to draw at [maxWidth], and to go on from next time if it is
-  /// [drawn].
-  InlineSpan at(
-    double maxWidth,
-    List<PlaceholderDimensions> widgets, {
-    bool drawn = false,
-  }) {
-    if (!pinned || !maxWidth.isFinite) return span;
-    if (!options.enabled && !holdsStandIn(span)) return span;
-    EvenEdgeLayout lay(EvenEdgeOptions options) => EvenEdgeLayout.of(
-      TextSpan(style: style, children: [span]),
-      maxWidth: maxWidth,
-      options: options,
-      textScaler: textScaler,
-      locale: locale,
-      placeholderDimensions: widgets.isEmpty ? null : widgets,
-      before: shown.layout,
-    );
-    var layout = lay(options);
-    if (drawn) shown.layout = layout;
-    // Cut short, the last line shown is not the last line.
-    if (maxLines case final max? when layout.lines.length > max) {
-      if (layout.isEven) layout = lay(EvenEdgeOptions.off);
-      if (layout.lines.length > max) return span;
-    }
-    return layout.span;
-  }
-
-  /// How wide the inline widgets are taken to be when they measure [widgets].
-  Map<int, double> widths(List<PlaceholderDimensions> widgets) => Source.of(
-    TextSpan(style: style, children: [span]),
-    textScaler: textScaler,
-    placeholderDimensions: widgets,
-  ).widgets;
-
-  /// The text as it would be drawn, for the sizes asked for before layout.
-  T measure<T>(
-    double maxWidth,
-    List<PlaceholderDimensions> widgets,
-    T Function(TextPainter painter) read,
-  ) {
-    final plain = _Setup(
-      span: asWords(span),
-      style: style,
-      options: options,
-      pinned: pinned,
-      textScaler: textScaler,
-      locale: locale,
-      maxLines: maxLines,
-      strutStyle: strutStyle,
-      textHeightBehavior: textHeightBehavior,
-      textDirection: textDirection,
-      shown: shown,
-    ).at(maxWidth, widgets);
-    final painter = TextPainter(
-      text: TextSpan(style: style, children: [plain]),
-      textDirection: textDirection,
-      textScaler: textScaler,
-      locale: locale,
-      maxLines: maxLines,
-      strutStyle: strutStyle,
-      textHeightBehavior: textHeightBehavior,
-    );
-    final sizes = <PlaceholderDimensions>[];
-    plain.visitChildren((child) {
-      if (child is PlaceholderSpan) {
-        sizes.add(
-          widgets.elementAtOrNull(sizes.length) ??
-              const PlaceholderDimensions(
-                size: Size.zero,
-                alignment: PlaceholderAlignment.bottom,
-              ),
-        );
-      }
-      return true;
-    });
-    if (sizes.isNotEmpty) painter.setPlaceholderDimensions(sizes);
-    painter.layout(maxWidth: maxWidth);
-    final result = read(painter);
-    painter.dispose();
-    return result;
   }
 }
 
@@ -297,7 +176,7 @@ class _Room {
 class _RagBuilder extends AbstractLayoutBuilder<_Room> {
   const _RagBuilder({required this.setup, required this.draw});
 
-  final _Setup setup;
+  final Setup setup;
   final Text Function(InlineSpan span) draw;
 
   @override
@@ -322,7 +201,7 @@ class _RenderRag extends RenderBox
   _RenderRag(this.setup);
 
   /// A new setup always comes with a rebuild, which marks this for layout.
-  _Setup setup;
+  Setup setup;
 
   List<PlaceholderDimensions> _widgets = const [];
 

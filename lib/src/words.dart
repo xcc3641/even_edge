@@ -37,8 +37,8 @@ enum Bond {
   /// "It was late. She | went", a sentence that has only just begun.
   head,
 
-  /// "Mrs. | Pemberton".
-  title;
+  /// "Mrs. | Pemberton", "4 | p.m.": two halves of one thing.
+  pair;
 
   bool get insideWord =>
       this == compound || this == compoundStub || this == dash;
@@ -92,10 +92,19 @@ final _capital = RegExp(r'''^["'\u2018\u201C(]?[A-Z]''');
 final _sentenceEnd = RegExp(r'''[.!?]["'\u2019\u201D)]?$''');
 final _clauseEnd = RegExp(r'''[,;:]["'\u2019\u201D)]?$''');
 final _title = RegExp(r'''^[("'\u2018\u201C]*(Mr|Mrs|Ms|Dr|St|Prof)\.?$''');
+final _unit = RegExp(
+  r'^(?:[kcm]?m|m?[gl]|kg|ft|lb|lbs|oz|mph|km/h|[ap]\.?m\.?|\u00b0[CF]?|%)'
+  r'''[.,;:!?"'\u2019\u201D)]*$''',
+);
 final _tail = RegExp(
   r'''^[\p{L}\p{N}\u2019']{1,6}[.!?\u2026,;:]+["'\u2019\u201D)]*$''',
   unicode: true,
 );
+final _pauses = RegExp(
+  r'''(?:[,;:.!?\u2026]["'\u2019\u201D)]*|^[\u2013\u2014-])$''',
+);
+final _address = RegExp(r'://|^www\.|@');
+final _lowercase = RegExp(r'^\p{Ll}', unicode: true);
 final _dash = RegExp(r'^[\u2013\u2014\-]');
 final _lone = RegExp(r'^[A-Za-z&]$');
 final _enumerator = RegExp(
@@ -123,8 +132,8 @@ int letterCount(String s) => s.replaceAll(_weightless, '').runes.length;
 ///
 /// [isGlued] tells whether the text on both sides of an offset must stay on
 /// one line. With [ownRules] a line may also end after a dash that joins two
-/// words, and the ends and beginnings of sentences are minded, neither of
-/// which the original does.
+/// words, the ends and beginnings of sentences are minded, and web addresses
+/// are not split, none of which the original does.
 List<Piece> splitWords(
   String text,
   int start,
@@ -151,7 +160,8 @@ List<Piece> splitWords(
     var from = a;
     final whole = text.substring(a, b);
     final cuts = [
-      if (breakCompounds) ..._compoundCuts(whole),
+      if (breakCompounds && !(ownRules && _address.hasMatch(whole)))
+        ..._compoundCuts(whole),
       if (ownRules)
         for (final m in _joiningDash.allMatches(whole)) (m.end, Bond.dash),
     ];
@@ -168,18 +178,19 @@ List<Piece> splitWords(
         ? bondBetween(said[i], said[i + 1], before)
         : Bond.none;
     if (ownRules && i + 1 < words.length && bond != Bond.enumerator) {
-      if (_tail.hasMatch(said[i + 1])) {
+      final pauses = _pauses.hasMatch(said[i]);
+      if (_title.hasMatch(said[i]) ||
+          _number.hasMatch(said[i]) && _unit.hasMatch(said[i + 1])) {
+        bond = Bond.pair;
+      } else if (!pauses && _tail.hasMatch(said[i + 1])) {
         bond = Bond.tail;
-      } else if (_title.hasMatch(said[i])) {
-        bond = Bond.title;
       } else if (bond != Bond.strong &&
           i > 0 &&
-          _sentenceEnd.hasMatch(said[i - 1])) {
+          _sentenceEnd.hasMatch(said[i - 1]) &&
+          !_sentenceEnd.hasMatch(said[i]) &&
+          !_lowercase.hasMatch(said[i])) {
         bond = Bond.head;
-      } else if (bond != Bond.none) {
-        // Splits a phrase, so the sentence does not pause here.
-      } else if (_sentenceEnd.hasMatch(said[i]) ||
-          _clauseEnd.hasMatch(said[i])) {
+      } else if (bond == Bond.none && pauses) {
         bond = Bond.pause;
       }
     }

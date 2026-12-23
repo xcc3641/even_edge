@@ -8,8 +8,8 @@ enum EvenEdgeLevel {
   /// this suits narrow columns.
   calm(tracking: 0, wordSpacing: 0),
 
-  /// The original's gentler level. Up to 10/1000 em of tracking and 10% of word space, and phrases
-  /// are rarely split.
+  /// The original's gentler level: a near straight edge, from up to 10/1000 em
+  /// of tracking and 10% of word space. In narrow columns that can show.
   natural(tracking: 10, wordSpacing: 10),
 
   /// The evenest edge, and the default of the original. Up to 20/1000 em of

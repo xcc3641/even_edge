@@ -53,7 +53,7 @@ class _Eye {
     Bond.compound => _compound,
     Bond.compoundStub => _compound * 2,
     // Never asked for: the original knows none of these.
-    Bond.dash || Bond.pause || Bond.tail || Bond.head || Bond.title => 0,
+    Bond.dash || Bond.pause || Bond.tail || Bond.head || Bond.pair => 0,
   };
 }
 
