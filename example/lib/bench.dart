@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-import 'package:even_rag/even_rag.dart';
+import 'package:even_edge/even_edge.dart';
 import 'package:flutter/material.dart';
 
 import 'passages.dart';
@@ -11,7 +11,7 @@ import 'settings.dart';
 class BenchApp extends StatefulWidget {
   const BenchApp({super.key, required this.level});
 
-  final EvenRagLevel level;
+  final EvenEdgeLevel level;
 
   @override
   State<BenchApp> createState() => _BenchAppState();
@@ -37,7 +37,7 @@ class _BenchAppState extends State<BenchApp>
   late final _report = <String>['level: ${widget.level.name}'];
   Duration? _last;
   bool _even = false;
-  late final _options = EvenRagOptions(level: widget.level);
+  late final _options = EvenEdgeOptions(level: widget.level);
 
   @override
   void initState() {
@@ -90,22 +90,22 @@ class _BenchAppState extends State<BenchApp>
     for (final (name, from) in [('phone', 280.0), ('tablet', 560.0)]) {
       _time('Text, $name', (w) => draw(span, w), from);
       _time(
-        'even_rag lines, $name',
-        (w) => EvenRagLayout.of(span, maxWidth: w, options: _options),
+        'even_edge lines, $name',
+        (w) => EvenEdgeLayout.of(span, maxWidth: w, options: _options),
         from,
       );
       _time(
-        'even_rag lines and drawing, $name',
+        'even_edge lines and drawing, $name',
         (w) => draw(
-          EvenRagLayout.of(span, maxWidth: w, options: _options).span,
+          EvenEdgeLayout.of(span, maxWidth: w, options: _options).span,
           w,
         ),
         from,
       );
     }
-    _time('even_rag, first time a text is seen', (w) {
-      EvenRagLayout.clearCache();
-      EvenRagLayout.of(span, maxWidth: w, options: _options);
+    _time('even_edge, first time a text is seen', (w) {
+      EvenEdgeLayout.clearCache();
+      EvenEdgeLayout.of(span, maxWidth: w, options: _options);
     }, 343);
     for (final even in [false, true]) {
       _even = even;
@@ -115,7 +115,7 @@ class _BenchAppState extends State<BenchApp>
       _last = null;
       await _drag.forward(from: 0);
       await Future<void>.delayed(const Duration(milliseconds: 1200));
-      final name = even ? 'even_rag' : 'Text';
+      final name = even ? 'even_edge' : 'Text';
       _report
         ..add(
           'drag, $name: ${_gaps.length} frames in 4 s, between frames '
@@ -146,10 +146,10 @@ class _BenchAppState extends State<BenchApp>
             const SizedBox(height: 24),
             SizedBox(
               width: 280 + 440 * Curves.easeInOut.transform(_drag.value),
-              child: EvenRagText(
+              child: EvenEdgeText(
                 _text,
                 style: _style,
-                options: _even ? _options : EvenRagOptions.off,
+                options: _even ? _options : EvenEdgeOptions.off,
               ),
             ),
           ],

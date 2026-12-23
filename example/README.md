@@ -1,6 +1,6 @@
-# even_rag example
+# even_edge example
 
-A web page with plain `Text` and `EvenRagText` side by side. Drag the edge of a column, or move the sliders.
+A web page with plain `Text` and `EvenEdgeText` side by side. Drag the edge of a column, or move the sliders.
 
 ```sh
 flutter run -d chrome

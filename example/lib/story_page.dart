@@ -1,4 +1,4 @@
-import 'package:even_rag/even_rag.dart';
+import 'package:even_edge/even_edge.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
@@ -69,7 +69,7 @@ class _StoryPageState extends State<StoryPage> {
         final isWord = RegExp(r'\w').hasMatch(token);
         if (live && _lit.contains(at) && isWord) {
           children.add(
-            EvenRagWidgetSpan(
+            EvenEdgeWidgetSpan(
               text: _word(token, style, first: at == 0),
               builder: (_, word) => GestureDetector(
                 onTap: () => _toggle(at),
@@ -114,13 +114,13 @@ class _StoryPageState extends State<StoryPage> {
     _clear();
     // Hyphenated words can be tapped too, and a widget cannot be split.
     final options = settings.even
-        ? EvenRagOptions(
+        ? EvenEdgeOptions(
             level: settings.level,
             maxTracking: settings.tracking,
             maxWordSpacing: settings.wordSpacing,
             breakCompounds: false,
           )
-        : EvenRagOptions.off;
+        : EvenEdgeOptions.off;
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = settings.width.clamp(0.0, constraints.maxWidth - 48);
@@ -137,7 +137,7 @@ class _StoryPageState extends State<StoryPage> {
                   options,
                   settings.size * 1.5,
                 ),
-                child: EvenRagText.rich(_span(live: true), options: options),
+                child: EvenEdgeText.rich(_span(live: true), options: options),
               ),
             ),
           ],
@@ -181,12 +181,12 @@ class _Rules extends CustomPainter {
   _Rules(this.span, this.options, this.indent);
 
   final TextSpan span;
-  final EvenRagOptions options;
+  final EvenEdgeOptions options;
   final double indent;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final layout = EvenRagLayout.of(
+    final layout = EvenEdgeLayout.of(
       span,
       maxWidth: size.width,
       options: options,

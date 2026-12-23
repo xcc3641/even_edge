@@ -1,4 +1,4 @@
-import 'package:even_rag/even_rag.dart';
+import 'package:even_edge/even_edge.dart';
 import 'package:flutter/material.dart';
 
 const serif = 'PT Serif';
@@ -18,8 +18,8 @@ class Settings extends ChangeNotifier {
       _width = double.tryParse(query['width'] ?? '') ?? 343,
       size = double.tryParse(query['size'] ?? '') ?? 18,
       level =
-          EvenRagLevel.values.asNameMap()[query['level']] ??
-          EvenRagLevel.natural,
+          EvenEdgeLevel.values.asNameMap()[query['level']] ??
+          EvenEdgeLevel.natural,
       marks = query['marks'] != '0',
       even = query['even'] != '0' {
     tracking = double.tryParse(query['track'] ?? '') ?? level.tracking;
@@ -31,7 +31,7 @@ class Settings extends ChangeNotifier {
   bool story;
   String font;
   double size;
-  EvenRagLevel level;
+  EvenEdgeLevel level;
   late double tracking;
   late double wordSpacing;
 
@@ -53,7 +53,7 @@ class Settings extends ChangeNotifier {
     _width = value.clamp(minWidth, maxWidth);
   });
 
-  void pick(EvenRagLevel value) => set(() {
+  void pick(EvenEdgeLevel value) => set(() {
     level = value;
     tracking = value.tracking;
     wordSpacing = value.wordSpacing;
@@ -69,7 +69,7 @@ class Settings extends ChangeNotifier {
     color: ink,
   );
 
-  EvenRagOptions get options => EvenRagOptions(
+  EvenEdgeOptions get options => EvenEdgeOptions(
     level: level,
     maxTracking: tracking,
     maxWordSpacing: wordSpacing,

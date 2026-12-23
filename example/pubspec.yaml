@@ -1,5 +1,5 @@
-name: even_rag_example
-description: Tries even_rag on a page, with every setting live.
+name: even_edge_example
+description: Tries even_edge on a page, with every setting live.
 publish_to: none
 version: 0.1.0
 
@@ -7,7 +7,7 @@ environment:
   sdk: ^3.13.0
 
 dependencies:
-  even_rag:
+  even_edge:
     path: ../
   flutter:
     sdk: flutter

@@ -1,31 +1,31 @@
-# even_rag
+# even_edge
 
 Left-aligned English text with an even right edge.
 
-<img src="doc/compare.png" width="720" alt="The same four paragraphs as plain Text, with eight uneven lines marked, and as EvenRagText, with none">
+<img src="doc/compare.png" width="720" alt="The same four paragraphs as plain Text, with eight uneven lines marked, and as EvenEdgeText, with none">
 
 ```dart
-EvenRagText(
+EvenEdgeText(
   'The night ferry carries more bread than people. …',
   style: TextStyle(fontSize: 18, height: 1.5),
 )
 ```
 
-`Text` fills each line and moves on, so some lines stop well short and a paragraph can end on a single word. `EvenRagText` looks at the whole paragraph, picks better places to break, and nudges letter and word spacing a little to get there. It never changes, adds or hyphenates a word. What is copied or read aloud is the original text.
+`Text` fills each line and moves on, so some lines stop well short and a paragraph can end on a single word. `EvenEdgeText` looks at the whole paragraph, picks better places to break, and nudges letter and word spacing a little to get there. It never changes, adds or hyphenates a word. What is copied or read aloud is the original text.
 
 This is a Flutter port of the English, left-aligned part of [Good Rag](https://github.com/jeanxcrj/good-rag) by Jean Chen ([goodrag.design](https://goodrag.design/)), used under the MIT License. The method is hers; see [NOTICE](NOTICE). This package is not affiliated with Good Rag.
 
 ## Use
 
-`EvenRagText` takes what `Text` takes, and `EvenRagText.rich` takes any `InlineSpan`: mixed styles, tap recognizers, a large first letter, or a `WidgetSpan` for an indent.
+`EvenEdgeText` takes what `Text` takes, and `EvenEdgeText.rich` takes any `InlineSpan`: mixed styles, tap recognizers, a large first letter, or a `WidgetSpan` for an indent.
 
-Put paragraphs that belong together in one `EvenRagText`, separated by `\n`, or by `\n\n` for a blank line. They then share one right edge.
+Put paragraphs that belong together in one `EvenEdgeText`, separated by `\n`, or by `\n\n` for a blank line. They then share one right edge.
 
 ```dart
-EvenRagText(
+EvenEdgeText(
   text,
-  options: EvenRagOptions(
-    level: EvenRagLevel.meticulous,
+  options: EvenEdgeOptions(
+    level: EvenEdgeLevel.meticulous,
     maxTracking: 15,     // 1/1000 em, either way, 0 to 20
     maxWordSpacing: 10,  // percent of a space, either way, 0 to 20
   ),
@@ -41,10 +41,10 @@ In narrow columns, about 40 letters to a line, a loose line next to a tight one 
 
 ### Swap a word for a widget
 
-A plain `WidgetSpan` counts as an unknown box, so swapping a word for one can move the lines. `EvenRagWidgetSpan` says which word it stands for, and the lines stay put:
+A plain `WidgetSpan` counts as an unknown box, so swapping a word for one can move the lines. `EvenEdgeWidgetSpan` says which word it stands for, and the lines stay put:
 
 ```dart
-EvenRagWidgetSpan(
+EvenEdgeWidgetSpan(
   text: TextSpan(text: 'lighthouse'),
   builder: (context, word) => Highlight(child: Text.rich(word)),
 )
@@ -55,20 +55,20 @@ Draw the span the builder is given: it carries the paragraph's style and the lin
 ### Get the same lines in a painter
 
 ```dart
-final layout = EvenRagLayout.of(span, maxWidth: size.width, options: options);
+final layout = EvenEdgeLayout.of(span, maxWidth: size.width, options: options);
 final painter = TextPainter(text: layout.span, textDirection: TextDirection.ltr)
   ..layout(maxWidth: size.width);
 ```
 
 The same text gives the same lines, however it is cut into spans and whichever words are swapped for widgets. `layout.lines` says where each line starts and ends, how wide it is and how it is spaced.
 
-Pass the complete style. A widget fills in what is missing from `DefaultTextStyle`, and Material's sets a letter spacing; `EvenRagLayout` cannot see that. Pass the same `textScaler` too.
+Pass the complete style. A widget fills in what is missing from `DefaultTextStyle`, and Material's sets a letter spacing; `EvenEdgeLayout` cannot see that. Pass the same `textScaler` too.
 
 ## When it steps aside
 
 The text is laid out as by `Text` when:
 
-- `options` is `EvenRagOptions.off`
+- `options` is `EvenEdgeOptions.off`
 - it is centered, justified, right-aligned or right-to-left
 - it does not fit in `maxLines`, or its width is unbounded
 - the reader has set their own letter or word spacing in the system settings
@@ -79,7 +79,7 @@ A paragraph falls back on its own when it has a script other than Latin, a word 
 
 - English only. There is no hyphenation.
 - Words joined by an em dash without spaces stay together.
-- Two `EvenRagText`s do not share an edge.
+- Two `EvenEdgeText`s do not share an edge.
 - Letter spacing switches off ligatures such as “fi” in the lines it touches, as everywhere in Flutter.
 
 ## Speed

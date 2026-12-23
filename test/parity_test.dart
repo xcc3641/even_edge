@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:even_rag/src/options.dart';
-import 'package:even_rag/src/solver.dart';
-import 'package:even_rag/src/words.dart';
+import 'package:even_edge/src/options.dart';
+import 'package:even_edge/src/solver.dart';
+import 'package:even_edge/src/words.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Holds the port to what the original decided on the same word widths.
@@ -55,8 +55,8 @@ void main() {
           em: em,
           indent: (c['indent'] as num?)?.toDouble() ?? 0,
         );
-        final options = EvenRagOptions(
-          level: EvenRagLevel.values.byName(c['level'] as String),
+        final options = EvenEdgeOptions(
+          level: EvenEdgeLevel.values.byName(c['level'] as String),
           maxTracking: (c['track'] as num?)?.toDouble(),
           maxWordSpacing: (c['space'] as num?)?.toDouble(),
         );

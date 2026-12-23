@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:even_rag/even_rag.dart';
+import 'package:even_edge/even_edge.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -56,7 +56,7 @@ List<(String, double)> _drawn(
   return out;
 }
 
-List<String> _read(EvenRagLayout layout) => [
+List<String> _read(EvenEdgeLayout layout) => [
   for (final l in layout.lines) layout.text.substring(l.start, l.end),
 ];
 
@@ -69,7 +69,7 @@ List<InlineSpan> _tokens(
 }) => [
   for (final (i, m) in RegExp(r"[\w’'-]+|[^\w’'-]").allMatches(text).indexed)
     if (swapped.contains(i))
-      EvenRagWidgetSpan(
+      EvenEdgeWidgetSpan(
         text: TextSpan(text: m[0], style: styleOf?.call(i)),
         builder: (_, word) => Text.rich(word),
       )
@@ -111,7 +111,7 @@ void main() {
       test('at $width', () {
         var even = 0;
         for (final text in paragraphs) {
-          final layout = EvenRagLayout.of(
+          final layout = EvenEdgeLayout.of(
             TextSpan(text: text, style: _style),
             maxWidth: width,
           );
@@ -134,7 +134,7 @@ void main() {
   });
 
   test('the edge is more even than Flutter leaves it', () {
-    double spread(EvenRagLayout l) {
+    double spread(EvenEdgeLayout l) {
       final ends = [
         for (final x in l.lines)
           if (!x.endsParagraph) x.width,
@@ -146,23 +146,23 @@ void main() {
     for (final text in paragraphs) {
       final span = TextSpan(text: text, style: _style);
       before += spread(
-        EvenRagLayout.of(span, maxWidth: 343, options: EvenRagOptions.off),
+        EvenEdgeLayout.of(span, maxWidth: 343, options: EvenEdgeOptions.off),
       );
-      after += spread(EvenRagLayout.of(span, maxWidth: 343));
+      after += spread(EvenEdgeLayout.of(span, maxWidth: 343));
     }
     expect(after, lessThan(before / 2));
   });
 
   test('spacing stays inside the allowance', () {
     for (final options in const [
-      EvenRagOptions(),
-      EvenRagOptions(level: EvenRagLevel.meticulous),
-      EvenRagOptions(maxTracking: 6, maxWordSpacing: 0),
-      EvenRagOptions(maxTracking: 0, maxWordSpacing: 15),
+      EvenEdgeOptions(),
+      EvenEdgeOptions(level: EvenEdgeLevel.meticulous),
+      EvenEdgeOptions(maxTracking: 6, maxWordSpacing: 0),
+      EvenEdgeOptions(maxTracking: 0, maxWordSpacing: 15),
     ]) {
       final em = _style.fontSize!, space = em * 0.25;
       for (final text in paragraphs) {
-        final layout = EvenRagLayout.of(
+        final layout = EvenEdgeLayout.of(
           TextSpan(text: text, style: _style),
           maxWidth: 300,
           options: options,
@@ -207,7 +207,7 @@ void main() {
         ].join();
         final span = TextSpan(style: _style, text: text);
         final width = random.nextDouble() * 500;
-        final layout = EvenRagLayout.of(span, maxWidth: width);
+        final layout = EvenEdgeLayout.of(span, maxWidth: width);
         expect(layout.text, text);
         expect(layout.span.toPlainText(), text);
         // Lines come in order, cover every word, and are what is drawn.
@@ -223,7 +223,7 @@ void main() {
     test('an indent wider than half the column', () {
       for (var width = 60.0; width < 400; width += 11) {
         for (final indent in [0.3, 0.55, 0.8, 0.97, 1.5]) {
-          final layout = EvenRagLayout.of(
+          final layout = EvenEdgeLayout.of(
             TextSpan(
               style: _style,
               children: [
@@ -253,7 +253,7 @@ void main() {
           TextSpan(text: _harbour.substring(190)),
         ],
       );
-      final layout = EvenRagLayout.of(span, maxWidth: 260);
+      final layout = EvenEdgeLayout.of(span, maxWidth: 260);
       expect(layout.isEven, isTrue);
       expect(
         layout.span.getSemanticsInformation(),
@@ -271,10 +271,10 @@ void main() {
     const span = TextSpan(text: _harbour, style: _style);
 
     test('when off', () {
-      final layout = EvenRagLayout.of(
+      final layout = EvenEdgeLayout.of(
         span,
         maxWidth: 300,
-        options: EvenRagOptions.off,
+        options: EvenEdgeOptions.off,
       );
       expect(layout.span, same(span));
       expect(layout.isEven, isFalse);
@@ -283,7 +283,7 @@ void main() {
 
     test('without a width, or without room', () {
       for (final width in [double.infinity, 0.0, 1.0]) {
-        final layout = EvenRagLayout.of(span, maxWidth: width);
+        final layout = EvenEdgeLayout.of(span, maxWidth: width);
         expect(layout.span, same(span), reason: '$width');
       }
     });
@@ -291,7 +291,7 @@ void main() {
     test('one word, no words, or a script this does not handle', () {
       for (final text in ['', ' ', '\n', 'Harbour', '港は六時に目を覚ました。 今日も晴れ。']) {
         final span = TextSpan(text: text, style: _style);
-        expect(EvenRagLayout.of(span, maxWidth: 80).span, same(span));
+        expect(EvenEdgeLayout.of(span, maxWidth: 80).span, same(span));
       }
     });
   });
@@ -328,8 +328,10 @@ void main() {
             ],
           ],
         );
-    List<String> lines(InlineSpan span, double width) =>
-        EvenRagLayout.of(span, maxWidth: width).lines.map((l) => '$l').toList();
+    List<String> lines(InlineSpan span, double width) => EvenEdgeLayout.of(
+      span,
+      maxWidth: width,
+    ).lines.map((l) => '$l').toList();
 
     test('however it is cut into spans', () {
       final whole = TextSpan(text: _harbour, style: _style);
@@ -351,7 +353,7 @@ void main() {
     });
 
     test('and a painter draws those lines', () {
-      final layout = EvenRagLayout.of(page(), maxWidth: 300);
+      final layout = EvenEdgeLayout.of(page(), maxWidth: 300);
       expect(layout.isEven, isTrue);
       expect(
         [
@@ -377,7 +379,7 @@ void main() {
 
     test('paragraphs share an edge', () {
       final text = [_harbour, paragraphs[2], paragraphs[7]].join('\n');
-      final layout = EvenRagLayout.of(
+      final layout = EvenEdgeLayout.of(
         TextSpan(text: text, style: _style),
         maxWidth: 343,
       );
@@ -398,8 +400,8 @@ void main() {
   test('follows the text size', () {
     const span = TextSpan(text: _harbour, style: _style);
     const scaler = TextScaler.linear(1.6);
-    final scaled = EvenRagLayout.of(span, maxWidth: 343, textScaler: scaler);
-    final large = EvenRagLayout.of(
+    final scaled = EvenEdgeLayout.of(span, maxWidth: 343, textScaler: scaler);
+    final large = EvenEdgeLayout.of(
       TextSpan(
         text: _harbour,
         style: _style.copyWith(fontSize: _style.fontSize! * 1.6),

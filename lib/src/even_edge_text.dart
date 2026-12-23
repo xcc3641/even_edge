@@ -13,7 +13,7 @@ import 'widget_span.dart';
 /// the letter and word spacing that gets them there, differ. The words, and
 /// what is copied or read aloud, stay the same.
 ///
-/// Newlines separate paragraphs. Paragraphs in one [EvenRagText] share one
+/// Newlines separate paragraphs. Paragraphs in one [EvenEdgeText] share one
 /// right edge.
 ///
 /// Falls back to plain `Text` layout when [options] are off, the text is not
@@ -21,11 +21,11 @@ import 'widget_span.dart';
 /// unbounded, or the reader has set their own text spacing in the system
 /// settings. A paragraph in a script this package does not handle, or whose
 /// lines do not come out as planned, falls back by itself.
-class EvenRagText extends StatelessWidget {
-  const EvenRagText(
+class EvenEdgeText extends StatelessWidget {
+  const EvenEdgeText(
     String this.data, {
     super.key,
-    this.options = const EvenRagOptions(),
+    this.options = const EvenEdgeOptions(),
     this.style,
     this.strutStyle,
     this.textAlign,
@@ -39,10 +39,10 @@ class EvenRagText extends StatelessWidget {
     this.selectionColor,
   }) : textSpan = null;
 
-  const EvenRagText.rich(
+  const EvenEdgeText.rich(
     InlineSpan this.textSpan, {
     super.key,
-    this.options = const EvenRagOptions(),
+    this.options = const EvenEdgeOptions(),
     this.style,
     this.strutStyle,
     this.textAlign,
@@ -58,7 +58,7 @@ class EvenRagText extends StatelessWidget {
 
   final String? data;
   final InlineSpan? textSpan;
-  final EvenRagOptions options;
+  final EvenEdgeOptions options;
 
   final TextStyle? style;
   final StrutStyle? strutStyle;
@@ -109,7 +109,7 @@ class EvenRagText extends StatelessWidget {
       setup: _Setup(
         span: textSpan ?? TextSpan(text: data),
         style: look,
-        options: fits ? options : EvenRagOptions.off,
+        options: fits ? options : EvenEdgeOptions.off,
         pinned: fits,
         textScaler: textScaler ?? MediaQuery.textScalerOf(context),
         locale: locale ?? Localizations.maybeLocaleOf(context),
@@ -150,7 +150,7 @@ class _Setup {
 
   final InlineSpan span;
   final TextStyle style;
-  final EvenRagOptions options;
+  final EvenEdgeOptions options;
 
   /// Whether lines may be pinned at all, even when they are Flutter's own.
   final bool pinned;
@@ -165,7 +165,7 @@ class _Setup {
   InlineSpan at(double maxWidth, List<PlaceholderDimensions> widgets) {
     if (!pinned || !maxWidth.isFinite) return span;
     if (!options.enabled && !holdsStandIn(span)) return span;
-    EvenRagLayout lay(EvenRagOptions options) => EvenRagLayout.of(
+    EvenEdgeLayout lay(EvenEdgeOptions options) => EvenEdgeLayout.of(
       TextSpan(style: style, children: [span]),
       maxWidth: maxWidth,
       options: options,
@@ -176,7 +176,7 @@ class _Setup {
     var layout = lay(options);
     // Cut short, the last line shown is not the last line.
     if (maxLines case final max? when layout.lines.length > max) {
-      if (layout.isEven) layout = lay(EvenRagOptions.off);
+      if (layout.isEven) layout = lay(EvenEdgeOptions.off);
       if (layout.lines.length > max) return span;
     }
     return layout.span;
@@ -331,7 +331,7 @@ class _RenderRag extends RenderBox
         offset += span.text?.length ?? 0;
       } else if (span is WidgetSpan) {
         final at = offset++;
-        if (span is EvenRagWidgetSpan || span.child is FixedAdvance) {
+        if (span is EvenEdgeWidgetSpan || span.child is FixedAdvance) {
           return true;
         }
         final box = paragraph!

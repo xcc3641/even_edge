@@ -1,11 +1,11 @@
-name: even_rag
+name: even_edge
 description: >-
   Evens out the ragged right edge of left-aligned English text by choosing
   better line breaks and nudging letter and word spacing. Never changes a word.
 version: 0.1.0
-homepage: https://github.com/xcc3641/even_rag
-repository: https://github.com/xcc3641/even_rag
-issue_tracker: https://github.com/xcc3641/even_rag/issues
+homepage: https://github.com/xcc3641/even_edge
+repository: https://github.com/xcc3641/even_edge
+issue_tracker: https://github.com/xcc3641/even_edge/issues
 topics:
   - typography
   - text

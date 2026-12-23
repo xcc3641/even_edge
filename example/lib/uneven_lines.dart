@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:even_rag/even_rag.dart';
+import 'package:even_edge/even_edge.dart';
 import 'package:flutter/material.dart';
 
 import 'settings.dart';
@@ -10,13 +10,13 @@ import 'settings.dart';
 class UnevenLines extends CustomPainter {
   UnevenLines(this.layout, this.fontSize, this.width);
 
-  final EvenRagLayout layout;
+  final EvenEdgeLayout layout;
   final double fontSize;
   final double width;
 
   /// Good Rag's own measure of a poor rag: 8% of the column, or two letters'
   /// height where the column is wide.
-  static List<EvenRagLine> find(EvenRagLayout layout, double size, double w) {
+  static List<EvenEdgeLine> find(EvenEdgeLayout layout, double size, double w) {
     final limit = math.min(w * 0.08, size * 2);
     final longest = layout.lines
         .where((l) => !l.endsParagraph)

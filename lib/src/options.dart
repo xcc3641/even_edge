@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 /// How hard the rag is worked.
-enum EvenRagLevel {
+enum EvenEdgeLevel {
   /// Calm. Up to 10/1000 em of tracking and 10% of word space, and phrases
   /// are rarely split.
   natural(tracking: 10, wordSpacing: 10),
@@ -11,21 +11,21 @@ enum EvenRagLevel {
   /// one to show.
   meticulous(tracking: 20, wordSpacing: 20);
 
-  const EvenRagLevel({required this.tracking, required this.wordSpacing});
+  const EvenEdgeLevel({required this.tracking, required this.wordSpacing});
 
-  /// The level's own [EvenRagOptions.maxTracking].
+  /// The level's own [EvenEdgeOptions.maxTracking].
   final double tracking;
 
-  /// The level's own [EvenRagOptions.maxWordSpacing].
+  /// The level's own [EvenEdgeOptions.maxWordSpacing].
   final double wordSpacing;
 }
 
 /// What the line breaker may do.
 @immutable
-class EvenRagOptions {
-  const EvenRagOptions({
+class EvenEdgeOptions {
+  const EvenEdgeOptions({
     this.enabled = true,
-    this.level = EvenRagLevel.natural,
+    this.level = EvenEdgeLevel.natural,
     double? maxTracking,
     double? maxWordSpacing,
     this.breakCompounds = true,
@@ -42,12 +42,12 @@ class EvenRagOptions {
        _maxWordSpacing = maxWordSpacing;
 
   /// Leaves the text exactly as Flutter sets it.
-  static const off = EvenRagOptions(enabled: false);
+  static const off = EvenEdgeOptions(enabled: false);
 
   /// When false the text wraps as in a plain `Text`.
   final bool enabled;
 
-  final EvenRagLevel level;
+  final EvenEdgeLevel level;
 
   final double? _maxTracking;
   final double? _maxWordSpacing;
@@ -62,13 +62,13 @@ class EvenRagOptions {
 
   /// Whether a line may end after the hyphen of a compound ("well-known").
   ///
-  /// Turn it off when words are swapped for `EvenRagWidgetSpan`s: a widget
+  /// Turn it off when words are swapped for `EvenEdgeWidgetSpan`s: a widget
   /// cannot be split over two lines, so a compound that was would jump.
   final bool breakCompounds;
 
   @override
   bool operator ==(Object other) =>
-      other is EvenRagOptions &&
+      other is EvenEdgeOptions &&
       other.enabled == enabled &&
       other.level == level &&
       other.maxTracking == maxTracking &&

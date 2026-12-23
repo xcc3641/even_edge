@@ -28,7 +28,7 @@ class Run {
 /// What a span says and how wide it is set, however it is cut into spans.
 ///
 /// Two spans that read and look the same give equal sources: a tappable word,
-/// a plain one, and an [EvenRagWidgetSpan] standing in for it.
+/// a plain one, and an [EvenEdgeWidgetSpan] standing in for it.
 @immutable
 class Source {
   Source._({
@@ -74,7 +74,7 @@ class Source {
         for (final child in span.children ?? const <InlineSpan>[]) {
           walk(child, style);
         }
-      } else if (span is EvenRagWidgetSpan) {
+      } else if (span is EvenEdgeWidgetSpan) {
         hasStandIns = true;
         final start = text.length;
         walk(span.text, style);
@@ -174,7 +174,7 @@ TextStyle _look(TextStyle s) => TextStyle(
 
 /// [span] with every stand-in put back to the word it stands for.
 InlineSpan asWords(InlineSpan span) {
-  if (span is EvenRagWidgetSpan) {
+  if (span is EvenEdgeWidgetSpan) {
     return span.style == null
         ? span.text
         : TextSpan(style: span.style, children: [span.text]);
@@ -192,4 +192,4 @@ InlineSpan asWords(InlineSpan span) {
 
 bool holdsStandIn(InlineSpan span) =>
     // `visitChildren` goes on for as long as it is told true.
-    !span.visitChildren((child) => child is! EvenRagWidgetSpan);
+    !span.visitChildren((child) => child is! EvenEdgeWidgetSpan);

@@ -154,10 +154,10 @@ class _Setting {
 /// to it, weighing the spacing that takes, how much spacing changes between
 /// neighbours, and the phrases that would be split.
 class ParagraphSolver {
-  ParagraphSolver(this.text, this.measure, EvenRagOptions options)
+  ParagraphSolver(this.text, this.measure, EvenEdgeOptions options)
     : _eye = switch (options.level) {
-        EvenRagLevel.natural => _Eye.natural,
-        EvenRagLevel.meticulous => _Eye.meticulous,
+        EvenEdgeLevel.natural => _Eye.natural,
+        EvenEdgeLevel.meticulous => _Eye.meticulous,
       },
       _track = options.maxTracking / 1000,
       _word = options.maxWordSpacing / 100,

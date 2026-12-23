@@ -1,4 +1,4 @@
-import 'package:even_rag/even_rag.dart';
+import 'package:even_edge/even_edge.dart';
 import 'package:flutter/material.dart';
 
 import 'passages.dart';
@@ -40,7 +40,7 @@ class _Column extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final options = even ? settings.options : EvenRagOptions.off;
+    final options = even ? settings.options : EvenEdgeOptions.off;
     // The small line between paragraphs is the space between them. Setting
     // them in one text gives them one edge.
     final span = TextSpan(
@@ -56,14 +56,14 @@ class _Column extends StatelessWidget {
         ],
       ],
     );
-    final layout = EvenRagLayout.of(span, maxWidth: width, options: options);
+    final layout = EvenEdgeLayout.of(span, maxWidth: width, options: options);
     final uneven = UnevenLines.find(layout, settings.size, width).length;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text.rich(
           TextSpan(
-            text: even ? 'even_rag' : 'Text',
+            text: even ? 'even_edge' : 'Text',
             children: [
               if (settings.marks)
                 TextSpan(
@@ -83,7 +83,7 @@ class _Column extends StatelessWidget {
                 ? UnevenLines(layout, settings.size, width)
                 : null,
             child: SelectionArea(
-              child: EvenRagText.rich(span, options: options),
+              child: EvenEdgeText.rich(span, options: options),
             ),
           ),
         ),

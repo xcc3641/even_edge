@@ -1,4 +1,4 @@
-import 'package:even_rag/even_rag.dart';
+import 'package:even_edge/even_edge.dart';
 import 'package:flutter/material.dart';
 
 import 'bench.dart';
@@ -35,7 +35,7 @@ class _ExampleAppState extends State<ExampleApp> {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'even_rag',
+    title: 'even_edge',
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
       fontFamily: sans,
@@ -116,8 +116,8 @@ class Controls extends StatelessWidget {
         }, (v) => s.set(() => s.font = v)),
         const SizedBox(height: 12),
         _choice(s.level, {
-          EvenRagLevel.natural: 'Natural',
-          EvenRagLevel.meticulous: 'Meticulous',
+          EvenEdgeLevel.natural: 'Natural',
+          EvenEdgeLevel.meticulous: 'Meticulous',
         }, s.pick),
         const SizedBox(height: 20),
         _slider(
@@ -153,7 +153,7 @@ class Controls extends StatelessWidget {
           (v) => s.set(() => s.wordSpacing = v.roundToDouble()),
         ),
         const SizedBox(height: 8),
-        _switch('even_rag', s.even, (v) => s.set(() => s.even = v)),
+        _switch('even_edge', s.even, (v) => s.set(() => s.even = v)),
         if (!s.story)
           _switch(
             'Mark uneven lines',

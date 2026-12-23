@@ -1,4 +1,4 @@
-import 'package:even_rag/even_rag.dart';
+import 'package:even_edge/even_edge.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -24,10 +24,10 @@ void main() {
   };
 
   for (final MapEntry(key: name, value: text) in texts.entries) {
-    for (final options in const [EvenRagOptions(), EvenRagOptions.off]) {
+    for (final options in const [EvenEdgeOptions(), EvenEdgeOptions.off]) {
       test('$name, ${options.enabled ? 'on' : 'off'}: lines are as drawn', () {
         for (var width = 160.0; width < 420; width += 13) {
-          final layout = EvenRagLayout.of(
+          final layout = EvenEdgeLayout.of(
             TextSpan(text: text, style: style),
             maxWidth: width,
             options: options,
@@ -75,7 +75,7 @@ void main() {
   test('every paragraph is made even, blank lines between or not', () {
     for (final text in [texts['a newline']!, texts['a blank line']!]) {
       for (final width in [240.0, 300.0, 380.0]) {
-        final lines = EvenRagLayout.of(
+        final lines = EvenEdgeLayout.of(
           TextSpan(text: text, style: style),
           maxWidth: width,
         ).lines;

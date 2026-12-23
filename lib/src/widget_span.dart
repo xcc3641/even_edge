@@ -9,10 +9,10 @@ import 'package:flutter/widgets.dart';
 /// the width [text] would have taken.
 ///
 /// [text] should be one word. A widget cannot be split over two lines, so set
-/// [EvenRagOptions.breakCompounds] to false where hyphenated words are
+/// [EvenEdgeOptions.breakCompounds] to false where hyphenated words are
 /// swapped.
-class EvenRagWidgetSpan extends WidgetSpan {
-  EvenRagWidgetSpan({required this.text, required this.builder, super.style})
+class EvenEdgeWidgetSpan extends WidgetSpan {
+  EvenEdgeWidgetSpan({required this.text, required this.builder, super.style})
     : super(
         alignment: PlaceholderAlignment.baseline,
         baseline: TextBaseline.alphabetic,
@@ -27,7 +27,7 @@ class EvenRagWidgetSpan extends WidgetSpan {
   final Widget Function(BuildContext context, TextSpan text) builder;
 }
 
-/// The widget of an [EvenRagWidgetSpan].
+/// The widget of an [EvenEdgeWidgetSpan].
 class StandIn extends StatelessWidget {
   const StandIn({super.key, required this.text, required this.builder});
 

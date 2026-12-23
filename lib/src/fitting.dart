@@ -137,7 +137,7 @@ InlineSpan fitSpan(
 
   InlineSpan walk(InlineSpan span, TextStyle inherited) {
     final style = inherited.merge(span.style);
-    if (span is EvenRagWidgetSpan) {
+    if (span is EvenEdgeWidgetSpan) {
       final word = walk(span.text, style);
       final scale = scaleOf(style, source.textScaler);
       final fitted = TextSpan(style: style, children: [word]);

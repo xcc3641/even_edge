@@ -9,10 +9,10 @@ import 'solver.dart';
 import 'source.dart';
 import 'words.dart';
 
-/// One line of an [EvenRagLayout].
+/// One line of an [EvenEdgeLayout].
 @immutable
-class EvenRagLine {
-  const EvenRagLine({
+class EvenEdgeLine {
+  const EvenEdgeLine({
     required this.number,
     required this.start,
     required this.end,
@@ -26,7 +26,7 @@ class EvenRagLine {
   /// [TextPainter.computeLineMetrics].
   final int number;
 
-  /// Where the line starts and ends in [EvenRagLayout.text], without the space
+  /// Where the line starts and ends in [EvenEdgeLayout.text], without the space
   /// it ends on.
   final int start;
   final int end;
@@ -45,32 +45,32 @@ class EvenRagLine {
 
   @override
   String toString() =>
-      'EvenRagLine($start-$end, ${width.toStringAsFixed(1)}px, '
+      'EvenEdgeLine($start-$end, ${width.toStringAsFixed(1)}px, '
       'letter ${letterSpacing.toStringAsFixed(3)}, '
       'word ${wordSpacing.toStringAsFixed(3)})';
 }
 
 /// Where the lines of a text end, and the spacing that gets them there.
 ///
-/// `EvenRagText` uses this to lay itself out. Use it directly to get the very
+/// `EvenEdgeText` uses this to lay itself out. Use it directly to get the very
 /// same lines elsewhere, in a painter for instance.
-class EvenRagLayout {
-  EvenRagLayout._(this._original, this._source, this._result);
+class EvenEdgeLayout {
+  EvenEdgeLayout._(this._original, this._source, this._result);
 
   /// Lays [text] out to [maxWidth].
   ///
   /// The result depends only on how the text reads and looks: cutting it into
   /// spans differently, adding recognizers, changing colours or swapping words
-  /// for `EvenRagWidgetSpan`s gives the same lines. Repeated calls are cheap.
+  /// for `EvenEdgeWidgetSpan`s gives the same lines. Repeated calls are cheap.
   ///
   /// Like [TextPainter], this cannot know the size of inline widgets. A
   /// `SizedBox` of a set width is read by itself; for others pass
-  /// [placeholderDimensions], one for each in order, `EvenRagWidgetSpan`s left
+  /// [placeholderDimensions], one for each in order, `EvenEdgeWidgetSpan`s left
   /// out.
-  factory EvenRagLayout.of(
+  factory EvenEdgeLayout.of(
     InlineSpan text, {
     required double maxWidth,
-    EvenRagOptions options = const EvenRagOptions(),
+    EvenEdgeOptions options = const EvenEdgeOptions(),
     TextScaler textScaler = TextScaler.noScaling,
     Locale? locale,
     List<PlaceholderDimensions>? placeholderDimensions,
@@ -81,7 +81,7 @@ class EvenRagLayout {
       locale: locale,
       placeholderDimensions: placeholderDimensions,
     );
-    return EvenRagLayout._(
+    return EvenEdgeLayout._(
       text,
       source,
       _cache.of(source).layout(maxWidth, options),
@@ -96,7 +96,7 @@ class EvenRagLayout {
   /// U+FFFC.
   String get text => _source.text;
 
-  List<EvenRagLine> get lines => _result.lines;
+  List<EvenEdgeLine> get lines => _result.lines;
 
   /// Whether any paragraph was changed. False when the options are off, or
   /// when there was nothing to do or no way to do it.
@@ -134,7 +134,7 @@ class EvenRagLayout {
 class _Result {
   const _Result(this.lines, this.fits, {required this.isEven});
 
-  final List<EvenRagLine> lines;
+  final List<EvenEdgeLine> lines;
 
   /// What it takes to break the text there.
   final List<LineFit> fits;
@@ -182,10 +182,10 @@ class _MeasuredText {
   final Source source;
 
   static const _widths = 8;
-  final _results = <(double, EvenRagOptions), _Result>{};
+  final _results = <(double, EvenEdgeOptions), _Result>{};
   final _paragraphs = <bool, List<_Paragraph>>{};
 
-  _Result layout(double maxWidth, EvenRagOptions options) {
+  _Result layout(double maxWidth, EvenEdgeOptions options) {
     final key = (maxWidth, options);
     final result = _results.remove(key) ?? _compute(maxWidth, options);
     _results[key] = result;
@@ -196,7 +196,7 @@ class _MeasuredText {
   /// Room given up when the lines do not come out as planned.
   static const _slack = [1.0, 3.0, 5.0, 7.0, 14.0, 24.0];
 
-  _Result _compute(double maxWidth, EvenRagOptions options) {
+  _Result _compute(double maxWidth, EvenEdgeOptions options) {
     if (!options.enabled || !maxWidth.isFinite) return _natural(maxWidth);
     final paragraphs = _paragraphs[options.breakCompounds] ??= _measure(
       options.breakCompounds,
@@ -269,14 +269,14 @@ class _MeasuredText {
     List<_Paragraph> paragraphs,
     List<List<LineFit>?> set,
     double maxWidth,
-    EvenRagOptions options,
+    EvenEdgeOptions options,
     Set<int> failed,
   ) {
     final fits = [for (final lines in set) ...?lines];
     for (var pass = 0; ; pass++) {
       final built = _build(fits, maxWidth);
       final metrics = built.computeLineMetrics();
-      final lines = <EvenRagLine>[], pins = <LineFit>[];
+      final lines = <EvenEdgeLine>[], pins = <LineFit>[];
       var first = 0, moved = false;
       for (final (i, p) in paragraphs.indexed) {
         final own = set[i];
@@ -293,7 +293,7 @@ class _MeasuredText {
           }
           final width = metrics[first].width - (f.fillsHyphen ? f.fill : 0);
           lines.add(
-            EvenRagLine(
+            EvenEdgeLine(
               number: first++,
               start: f.start,
               end: f.end,
@@ -324,7 +324,7 @@ class _MeasuredText {
   _Result _natural(double maxWidth) {
     final built = _build(const [], maxWidth);
     final metrics = built.computeLineMetrics();
-    final lines = <EvenRagLine>[], pins = <LineFit>[];
+    final lines = <EvenEdgeLine>[], pins = <LineFit>[];
     var first = 0;
     for (final p in _split()) {
       first = _readLines(built, metrics, p, first, maxWidth, lines, pins);
@@ -340,7 +340,7 @@ class _MeasuredText {
     _Paragraph p,
     int first,
     double maxWidth,
-    List<EvenRagLine> lines,
+    List<EvenEdgeLine> lines,
     List<LineFit> pins,
   ) {
     if (p.start == p.end) return first + 1;
@@ -355,7 +355,7 @@ class _MeasuredText {
       final last = stop >= p.end;
       final pinned = !last && end < stop && maxWidth.isFinite;
       lines.add(
-        EvenRagLine(
+        EvenEdgeLine(
           number: line,
           start: at,
           end: end,
