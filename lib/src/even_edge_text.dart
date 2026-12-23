@@ -100,6 +100,21 @@ class EvenEdgeText extends StatefulWidget {
 class _EvenEdgeTextState extends State<EvenEdgeText> {
   final _shown = Shown();
 
+  // A font that comes in late changes every width.
+  void _fontsChanged() => setState(() {});
+
+  @override
+  void initState() {
+    super.initState();
+    PaintingBinding.instance.systemFonts.addListener(_fontsChanged);
+  }
+
+  @override
+  void dispose() {
+    PaintingBinding.instance.systemFonts.removeListener(_fontsChanged);
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final EvenEdgeText(
@@ -198,10 +213,30 @@ class _RenderRag extends RenderBox
         RenderObjectWithChildMixin<RenderBox>,
         RenderObjectWithLayoutCallbackMixin,
         RenderAbstractLayoutBuilderMixin<_Room, RenderBox> {
-  _RenderRag(this.setup);
+  _RenderRag(this._setup);
 
-  /// A new setup always comes with a rebuild, which marks this for layout.
-  Setup setup;
+  Setup _setup;
+  Setup get setup => _setup;
+
+  set setup(Setup value) {
+    _setup = value;
+    // Flutter forgets that the parent asked once this builds its child.
+    if (_asked) {
+      _asked = false;
+      markParentNeedsLayout();
+    } else {
+      markNeedsLayout();
+    }
+  }
+
+  /// Whether a size was asked for before layout, which makes the parent's own
+  /// layout depend on the text.
+  bool _asked = false;
+
+  T _measure<T>(double maxWidth, T Function(TextPainter painter) read) {
+    _asked = true;
+    return setup.measure(maxWidth, _widgets, read);
+  }
 
   List<PlaceholderDimensions> _widgets = const [];
 
@@ -272,32 +307,30 @@ class _RenderRag extends RenderBox
 
   @override
   double computeMinIntrinsicWidth(double height) =>
-      setup.measure(double.infinity, _widgets, (p) => p.minIntrinsicWidth);
+      _measure(double.infinity, (p) => p.minIntrinsicWidth);
 
   @override
   double computeMaxIntrinsicWidth(double height) =>
-      setup.measure(double.infinity, _widgets, (p) => p.maxIntrinsicWidth);
+      _measure(double.infinity, (p) => p.maxIntrinsicWidth);
 
   @override
   double computeMinIntrinsicHeight(double width) =>
-      setup.measure(width, _widgets, (p) => p.height);
+      _measure(width, (p) => p.height);
 
   @override
   double computeMaxIntrinsicHeight(double width) =>
-      setup.measure(width, _widgets, (p) => p.height);
+      _measure(width, (p) => p.height);
 
   @override
-  Size computeDryLayout(BoxConstraints constraints) => constraints.constrain(
-    setup.measure(constraints.maxWidth, _widgets, (p) => p.size),
-  );
+  Size computeDryLayout(BoxConstraints constraints) =>
+      constraints.constrain(_measure(constraints.maxWidth, (p) => p.size));
 
   @override
   double? computeDryBaseline(
     BoxConstraints constraints,
     TextBaseline baseline,
-  ) => setup.measure(
+  ) => _measure(
     constraints.maxWidth,
-    _widgets,
     // As `RenderParagraph` does, whichever is asked for.
     (p) => p.computeDistanceToActualBaseline(TextBaseline.alphabetic),
   );
