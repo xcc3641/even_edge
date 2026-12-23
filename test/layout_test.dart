@@ -10,6 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 const _style = TextStyle(fontFamily: 'Roboto', fontSize: 17);
 
+const _natural = EvenEdgeOptions(level: EvenEdgeLevel.natural);
+
 const _harbour =
     'By six the harbour was awake. Ropes creaked, gulls argued over the '
     'morning’s scraps, and the well-known smell of tar and coffee drifted up '
@@ -107,13 +109,17 @@ void main() {
   });
 
   group('what is planned is what is drawn', () {
-    for (final width in [260.0, 343.0, 560.0]) {
-      test('at $width', () {
+    for (final (level, width) in [
+      for (final level in EvenEdgeLevel.values)
+        for (final width in [260.0, 343.0, 560.0]) (level, width),
+    ]) {
+      test('${level.name} at $width', () {
         var even = 0;
         for (final text in paragraphs) {
           final layout = EvenEdgeLayout.of(
             TextSpan(text: text, style: _style),
             maxWidth: width,
+            options: EvenEdgeOptions(level: level),
           );
           final drawn = _drawn(layout.span, width);
           expect([for (final (s, _) in drawn) s], _read(layout));
@@ -121,8 +127,8 @@ void main() {
             if (line.width <= width) {
               expect(line.width, lessThanOrEqualTo(width));
             }
-            // A line that ends on a hyphen is drawn with the filler.
-            if (!drawn[i].$1.endsWith('-')) {
+            // A line that ends on a hyphen or dash is drawn with the filler.
+            if (!drawn[i].$1.endsWith('-') && !drawn[i].$1.endsWith('—')) {
               expect(line.width, closeTo(drawn[i].$2, 0.01), reason: text);
             }
           }
@@ -142,23 +148,29 @@ void main() {
       return ends.length < 2 ? 0 : ends.reduce(max) - ends.reduce(min);
     }
 
-    var before = 0.0, after = 0.0;
+    var before = 0.0, calm = 0.0, natural = 0.0;
     for (final text in paragraphs) {
       final span = TextSpan(text: text, style: _style);
       before += spread(
         EvenEdgeLayout.of(span, maxWidth: 343, options: EvenEdgeOptions.off),
       );
-      after += spread(EvenEdgeLayout.of(span, maxWidth: 343));
+      calm += spread(EvenEdgeLayout.of(span, maxWidth: 343));
+      natural += spread(
+        EvenEdgeLayout.of(span, maxWidth: 343, options: _natural),
+      );
     }
-    expect(after, lessThan(before / 2));
+    expect(calm, lessThan(before * 0.85));
+    expect(natural, lessThan(before / 2));
   });
 
   test('spacing stays inside the allowance', () {
+    const natural = EvenEdgeLevel.natural;
     for (final options in const [
-      EvenEdgeOptions(),
+      EvenEdgeOptions(maxTracking: 20, maxWordSpacing: 20),
+      _natural,
       EvenEdgeOptions(level: EvenEdgeLevel.meticulous),
-      EvenEdgeOptions(maxTracking: 6, maxWordSpacing: 0),
-      EvenEdgeOptions(maxTracking: 0, maxWordSpacing: 15),
+      EvenEdgeOptions(level: natural, maxTracking: 6, maxWordSpacing: 0),
+      EvenEdgeOptions(level: natural, maxTracking: 0, maxWordSpacing: 15),
     ]) {
       final em = _style.fontSize!, space = em * 0.25;
       for (final text in paragraphs) {
@@ -377,11 +389,12 @@ void main() {
       );
     });
 
-    test('paragraphs share an edge', () {
+    test('paragraphs share an edge at the levels of the original', () {
       final text = [_harbour, paragraphs[2], paragraphs[7]].join('\n');
       final layout = EvenEdgeLayout.of(
         TextSpan(text: text, style: _style),
         maxWidth: 343,
+        options: _natural,
       );
       final ends = <double>[];
       var longest = 0.0;

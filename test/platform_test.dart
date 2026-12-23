@@ -20,12 +20,20 @@ void main() {
     'a blank line': '$text\n\n$text\n\n\n$text',
     'newlines around': '\n$text\n',
     'short lines': 'Yes.\nNo.\n\nWell, a bit of both, and then some of it.',
+    'dashes':
+        'She opened the box—slowly, slowly—and there it was—a very '
+        'small—no, a very, very small elephant.',
     'a word too long': 'A Pneumonoultramicroscopicsilicovolcanoconiosis case.',
   };
 
   for (final MapEntry(key: name, value: text) in texts.entries) {
-    for (final options in const [EvenEdgeOptions(), EvenEdgeOptions.off]) {
-      test('$name, ${options.enabled ? 'on' : 'off'}: lines are as drawn', () {
+    for (final options in const [
+      EvenEdgeOptions(),
+      EvenEdgeOptions(level: EvenEdgeLevel.natural),
+      EvenEdgeOptions.off,
+    ]) {
+      final how = options.enabled ? options.level.name : 'off';
+      test('$name, $how: lines are as drawn', () {
         for (var width = 160.0; width < 420; width += 13) {
           final layout = EvenEdgeLayout.of(
             TextSpan(text: text, style: style),
@@ -60,8 +68,9 @@ void main() {
               inInclusiveRange(box.top, box.bottom),
               reason: reason,
             );
-            // A line that ends on a hyphen is drawn with the filler.
-            if (!text.substring(line.start, line.end).endsWith('-')) {
+            // A line that ends on a hyphen or dash is drawn with the filler.
+            if (!RegExp('[-—]\$')
+                .hasMatch(text.substring(line.start, line.end))) {
               expect(line.width, closeTo(metric.width, 0.01), reason: reason);
             }
           }
@@ -78,6 +87,7 @@ void main() {
         final lines = EvenEdgeLayout.of(
           TextSpan(text: text, style: style),
           maxWidth: width,
+          options: const EvenEdgeOptions(level: EvenEdgeLevel.natural),
         ).lines;
         final ends = [
           for (final l in lines)
