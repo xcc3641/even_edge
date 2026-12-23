@@ -8,7 +8,11 @@ import 'story_page.dart';
 
 void main() {
   final query = Uri.base.queryParameters;
-  runApp(query['page'] == 'bench' ? const BenchApp() : ExampleApp(query));
+  runApp(
+    query['page'] == 'bench'
+        ? BenchApp(level: Settings(query).level)
+        : ExampleApp(query),
+  );
 }
 
 class ExampleApp extends StatefulWidget {

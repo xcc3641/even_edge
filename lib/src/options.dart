@@ -6,7 +6,9 @@ enum EvenRagLevel {
   /// are rarely split.
   natural(tracking: 10, wordSpacing: 10),
 
-  /// A near perfect edge. Up to 20/1000 em of tracking and 20% of word space.
+  /// The evenest edge, and the default of the original. Up to 20/1000 em of
+  /// tracking and 20% of word space, enough for a loose line next to a tight
+  /// one to show.
   meticulous(tracking: 20, wordSpacing: 20);
 
   const EvenRagLevel({required this.tracking, required this.wordSpacing});
@@ -23,7 +25,7 @@ enum EvenRagLevel {
 class EvenRagOptions {
   const EvenRagOptions({
     this.enabled = true,
-    this.level = EvenRagLevel.meticulous,
+    this.level = EvenRagLevel.natural,
     double? maxTracking,
     double? maxWordSpacing,
     this.breakCompounds = true,

@@ -156,7 +156,7 @@ void main() {
   test('spacing stays inside the allowance', () {
     for (final options in const [
       EvenRagOptions(),
-      EvenRagOptions(level: EvenRagLevel.natural),
+      EvenRagOptions(level: EvenRagLevel.meticulous),
       EvenRagOptions(maxTracking: 6, maxWordSpacing: 0),
       EvenRagOptions(maxTracking: 0, maxWordSpacing: 15),
     ]) {

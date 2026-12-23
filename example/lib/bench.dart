@@ -7,9 +7,11 @@ import 'passages.dart';
 import 'settings.dart';
 
 /// Times one 200-word paragraph, then drags its column and counts frames.
-/// Open with `?page=bench`.
+/// Open with `?page=bench`, or `?page=bench&level=meticulous`.
 class BenchApp extends StatefulWidget {
-  const BenchApp({super.key});
+  const BenchApp({super.key, required this.level});
+
+  final EvenRagLevel level;
 
   @override
   State<BenchApp> createState() => _BenchAppState();
@@ -32,9 +34,10 @@ class _BenchAppState extends State<BenchApp>
   );
   final _frames = <FrameTiming>[];
   final _gaps = <int>[];
-  final _report = <String>[];
+  late final _report = <String>['level: ${widget.level.name}'];
   Duration? _last;
   bool _even = false;
+  late final _options = EvenRagOptions(level: widget.level);
 
   @override
   void initState() {
@@ -88,18 +91,21 @@ class _BenchAppState extends State<BenchApp>
       _time('Text, $name', (w) => draw(span, w), from);
       _time(
         'even_rag lines, $name',
-        (w) => EvenRagLayout.of(span, maxWidth: w),
+        (w) => EvenRagLayout.of(span, maxWidth: w, options: _options),
         from,
       );
       _time(
         'even_rag lines and drawing, $name',
-        (w) => draw(EvenRagLayout.of(span, maxWidth: w).span, w),
+        (w) => draw(
+          EvenRagLayout.of(span, maxWidth: w, options: _options).span,
+          w,
+        ),
         from,
       );
     }
     _time('even_rag, first time a text is seen', (w) {
       EvenRagLayout.clearCache();
-      EvenRagLayout.of(span, maxWidth: w);
+      EvenRagLayout.of(span, maxWidth: w, options: _options);
     }, 343);
     for (final even in [false, true]) {
       _even = even;
@@ -143,7 +149,7 @@ class _BenchAppState extends State<BenchApp>
               child: EvenRagText(
                 _text,
                 style: _style,
-                options: _even ? const EvenRagOptions() : EvenRagOptions.off,
+                options: _even ? _options : EvenRagOptions.off,
               ),
             ),
           ],

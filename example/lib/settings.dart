@@ -17,9 +17,9 @@ class Settings extends ChangeNotifier {
       font = query['font'] == 'sans' ? sans : serif,
       _width = double.tryParse(query['width'] ?? '') ?? 343,
       size = double.tryParse(query['size'] ?? '') ?? 18,
-      level = query['level'] == 'natural'
-          ? EvenRagLevel.natural
-          : EvenRagLevel.meticulous,
+      level =
+          EvenRagLevel.values.asNameMap()[query['level']] ??
+          EvenRagLevel.natural,
       marks = query['marks'] != '0',
       even = query['even'] != '0' {
     tracking = double.tryParse(query['track'] ?? '') ?? level.tracking;
