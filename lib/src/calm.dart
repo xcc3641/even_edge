@@ -7,8 +7,8 @@ import 'words.dart';
 // Costs are in ems squared: a line one em off the others costs 1.
 const _far = 1.5;
 const _near = 1.25;
-const _jump = 0.5;
-const _narrow = 0.15;
+const _jump = 0.3;
+const _narrow = 0.45;
 const _line = 20.0;
 const _stub = 5.0;
 
@@ -17,17 +17,19 @@ const _short = 0.33;
 const _orphan = 60.0;
 
 double _bondCost(Bond bond) => switch (bond) {
-  Bond.none => 0,
-  Bond.dash => 0.2,
-  Bond.medium => 0.6,
-  Bond.preposition => 0.8,
-  Bond.name => 1.2,
-  Bond.head => 1.4,
-  Bond.strong => 2.5,
-  Bond.tail => 2.5,
-  Bond.compound => 3,
-  Bond.compoundStub => 8,
-  Bond.enumerator => 10,
+  Bond.pause => 0,
+  Bond.none => 0.8,
+  Bond.dash => 0.4,
+  Bond.medium => 1.4,
+  Bond.preposition => 1.8,
+  Bond.name => 2.4,
+  Bond.head => 2.8,
+  Bond.strong => 4.5,
+  Bond.tail => 5.5,
+  Bond.compound => 5,
+  Bond.compoundStub => 10,
+  Bond.title => 10,
+  Bond.enumerator => 14,
 };
 
 /// Breaks a paragraph so that its lines come out much the same length by

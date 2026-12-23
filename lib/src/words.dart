@@ -28,11 +28,17 @@ enum Bond {
   /// After a dash with no space around it: "wait—|what".
   dash,
 
+  /// "by the door, | just in case", where the sentence pauses by itself.
+  pause,
+
   /// "painting | it.", a short word cut off from the end of its sentence.
   tail,
 
   /// "It was late. She | went", a sentence that has only just begun.
-  head;
+  head,
+
+  /// "Mrs. | Pemberton".
+  title;
 
   bool get insideWord =>
       this == compound || this == compoundStub || this == dash;
@@ -85,8 +91,9 @@ final _number = RegExp(r'^[($\u00A3\u20AC]?[0-9][0-9.,:/%]*$');
 final _capital = RegExp(r'''^["'\u2018\u201C(]?[A-Z]''');
 final _sentenceEnd = RegExp(r'''[.!?]["'\u2019\u201D)]?$''');
 final _clauseEnd = RegExp(r'''[,;:]["'\u2019\u201D)]?$''');
+final _title = RegExp(r'''^[("'\u2018\u201C]*(Mr|Mrs|Ms|Dr|St|Prof)\.?$''');
 final _tail = RegExp(
-  r'''^[\p{L}\p{N}\u2019']{1,4}[.!?\u2026,;:]+["'\u2019\u201D)]*$''',
+  r'''^[\p{L}\p{N}\u2019']{1,6}[.!?\u2026,;:]+["'\u2019\u201D)]*$''',
   unicode: true,
 );
 final _dash = RegExp(r'^[\u2013\u2014\-]');
@@ -160,11 +167,20 @@ List<Piece> splitWords(
     var bond = i + 1 < words.length
         ? bondBetween(said[i], said[i + 1], before)
         : Bond.none;
-    if (ownRules && (bond == Bond.none || bond == Bond.medium)) {
-      if (i + 1 < words.length && _tail.hasMatch(said[i + 1])) {
+    if (ownRules && i + 1 < words.length && bond != Bond.enumerator) {
+      if (_tail.hasMatch(said[i + 1])) {
         bond = Bond.tail;
-      } else if (i > 0 && _sentenceEnd.hasMatch(said[i - 1])) {
+      } else if (_title.hasMatch(said[i])) {
+        bond = Bond.title;
+      } else if (bond != Bond.strong &&
+          i > 0 &&
+          _sentenceEnd.hasMatch(said[i - 1])) {
         bond = Bond.head;
+      } else if (bond != Bond.none) {
+        // Splits a phrase, so the sentence does not pause here.
+      } else if (_sentenceEnd.hasMatch(said[i]) ||
+          _clauseEnd.hasMatch(said[i])) {
+        bond = Bond.pause;
       }
     }
     pieces.add(Piece(from, b, bond));
