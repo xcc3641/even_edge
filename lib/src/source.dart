@@ -123,6 +123,24 @@ class Source {
   bool isGlued(int offset) =>
       glued.any((r) => r.start < offset && offset < r.end);
 
+  /// Whether [next] is this text with more after it.
+  bool isStartOf(Source next) {
+    if (next.text.length <= text.length ||
+        !next.text.startsWith(text) ||
+        next.textScaler != textScaler ||
+        next.locale != locale ||
+        next.runs.length < runs.length) {
+      return false;
+    }
+    for (var i = 0; i < runs.length; i++) {
+      if (next.runs[i].start != runs[i].start ||
+          next.runs[i].style != runs[i].style) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   @override
   bool operator ==(Object other) =>
       other is Source &&

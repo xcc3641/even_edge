@@ -1,8 +1,14 @@
 import 'package:flutter/foundation.dart';
 
-/// How hard the rag is worked.
+/// How the edge is evened out.
 enum EvenEdgeLevel {
-  /// Calm. Up to 10/1000 em of tracking and 10% of word space, and phrases
+  /// With line breaks alone: letters and spaces are never touched. Lines end
+  /// where the sentence pauses if they can, and no word is left by itself at
+  /// the end. The edge stays a little ragged, but nothing looks worked on, so
+  /// this suits narrow columns.
+  calm(tracking: 0, wordSpacing: 0),
+
+  /// The original's gentler level. Up to 10/1000 em of tracking and 10% of word space, and phrases
   /// are rarely split.
   natural(tracking: 10, wordSpacing: 10),
 
@@ -25,7 +31,7 @@ enum EvenEdgeLevel {
 class EvenEdgeOptions {
   const EvenEdgeOptions({
     this.enabled = true,
-    this.level = EvenEdgeLevel.natural,
+    this.level = EvenEdgeLevel.calm,
     double? maxTracking,
     double? maxWordSpacing,
     this.breakCompounds = true,
@@ -53,12 +59,16 @@ class EvenEdgeOptions {
   final double? _maxWordSpacing;
 
   /// How far letter spacing may move from the text's own, either way, in
-  /// 1/1000 em (0 to 20). Defaults to the level's.
-  double get maxTracking => _maxTracking ?? level.tracking;
+  /// 1/1000 em (0 to 20). Defaults to the level's, and is always 0 with
+  /// [EvenEdgeLevel.calm].
+  double get maxTracking =>
+      level == EvenEdgeLevel.calm ? 0 : _maxTracking ?? level.tracking;
 
   /// How far a word space may grow or shrink, in percent of a normal space
-  /// (0 to 20). Defaults to the level's.
-  double get maxWordSpacing => _maxWordSpacing ?? level.wordSpacing;
+  /// (0 to 20). Defaults to the level's, and is always 0 with
+  /// [EvenEdgeLevel.calm].
+  double get maxWordSpacing =>
+      level == EvenEdgeLevel.calm ? 0 : _maxWordSpacing ?? level.wordSpacing;
 
   /// Whether a line may end after the hyphen of a compound ("well-known").
   ///

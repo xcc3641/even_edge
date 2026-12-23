@@ -52,6 +52,8 @@ class _Eye {
     Bond.enumerator => strong * 4,
     Bond.compound => _compound,
     Bond.compoundStub => _compound * 2,
+    // Never asked for: the original knows none of these.
+    Bond.dash || Bond.tail || Bond.head => 0,
   };
 }
 
@@ -156,7 +158,7 @@ class _Setting {
 class ParagraphSolver {
   ParagraphSolver(this.text, this.measure, EvenEdgeOptions options)
     : _eye = switch (options.level) {
-        EvenEdgeLevel.natural => _Eye.natural,
+        EvenEdgeLevel.calm || EvenEdgeLevel.natural => _Eye.natural,
         EvenEdgeLevel.meticulous => _Eye.meticulous,
       },
       _track = options.maxTracking / 1000,

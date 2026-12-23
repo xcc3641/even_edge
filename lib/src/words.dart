@@ -23,9 +23,19 @@ enum Bond {
   compound,
 
   /// The same, leaving a stub of one or two letters: "in-|person".
-  compoundStub;
+  compoundStub,
 
-  bool get insideWord => this == compound || this == compoundStub;
+  /// After a dash with no space around it: "wait—|what".
+  dash,
+
+  /// "painting | it.", a short word cut off from the end of its sentence.
+  tail,
+
+  /// "It was late. She | went", a sentence that has only just begun.
+  head;
+
+  bool get insideWord =>
+      this == compound || this == compoundStub || this == dash;
 }
 
 /// A piece of text no line break may fall inside: a word, or the part of a
@@ -61,6 +71,10 @@ final _word = RegExp(
   unicode: true,
 );
 final _hyphen = RegExp(r'\p{L}[-\u2010](?=\p{L})', unicode: true);
+final _joiningDash = RegExp(
+  r'(?<=[\p{L}\p{N},.!?\u2019\u201D])\u2014(?=[\p{L}\p{N}\u2018\u201C])',
+  unicode: true,
+);
 final _leadingLetters = RegExp(r'^\p{L}*', unicode: true);
 final _letter = RegExp(r'\p{L}', unicode: true);
 final _openers = RegExp(r'''^[(\["'\u2018\u201C]+''');
@@ -71,6 +85,10 @@ final _number = RegExp(r'^[($\u00A3\u20AC]?[0-9][0-9.,:/%]*$');
 final _capital = RegExp(r'''^["'\u2018\u201C(]?[A-Z]''');
 final _sentenceEnd = RegExp(r'''[.!?]["'\u2019\u201D)]?$''');
 final _clauseEnd = RegExp(r'''[,;:]["'\u2019\u201D)]?$''');
+final _tail = RegExp(
+  r'''^[\p{L}\p{N}\u2019']{1,4}[.!?\u2026,;:]+["'\u2019\u201D)]*$''',
+  unicode: true,
+);
 final _dash = RegExp(r'^[\u2013\u2014\-]');
 final _lone = RegExp(r'^[A-Za-z&]$');
 final _enumerator = RegExp(
@@ -97,12 +115,15 @@ int letterCount(String s) => s.replaceAll(_weightless, '').runes.length;
 /// Splits `text[start, end)` into pieces, with what each break would split.
 ///
 /// [isGlued] tells whether the text on both sides of an offset must stay on
-/// one line.
+/// one line. With [ownRules] a line may also end after a dash that joins two
+/// words, and the ends and beginnings of sentences are minded, neither of
+/// which the original does.
 List<Piece> splitWords(
   String text,
   int start,
   int end, {
   required bool breakCompounds,
+  bool ownRules = false,
   bool Function(int offset)? isGlued,
 }) {
   final words = <(int, int)>[];
@@ -121,19 +142,31 @@ List<Piece> splitWords(
   for (var i = 0; i < words.length; i++) {
     final (a, b) = words[i];
     var from = a;
-    if (breakCompounds) {
-      for (final (at, bond) in _compoundCuts(text.substring(a, b))) {
-        if (isGlued != null && isGlued(a + at)) continue;
-        pieces.add(Piece(from, a + at, bond));
-        from = a + at;
-      }
+    final whole = text.substring(a, b);
+    final cuts = [
+      if (breakCompounds) ..._compoundCuts(whole),
+      if (ownRules)
+        for (final m in _joiningDash.allMatches(whole)) (m.end, Bond.dash),
+    ];
+    if (ownRules) cuts.sort((x, y) => x.$1.compareTo(y.$1));
+    for (final (at, bond) in cuts) {
+      if (isGlued != null && isGlued(a + at)) continue;
+      pieces.add(Piece(from, a + at, bond));
+      from = a + at;
     }
     // The original looks one word back, and for a compound's last part that
     // is the compound itself.
     final before = from > a ? said[i] : (i > 0 ? said[i - 1] : null);
-    final bond = i + 1 < words.length
+    var bond = i + 1 < words.length
         ? bondBetween(said[i], said[i + 1], before)
         : Bond.none;
+    if (ownRules && (bond == Bond.none || bond == Bond.medium)) {
+      if (i + 1 < words.length && _tail.hasMatch(said[i + 1])) {
+        bond = Bond.tail;
+      } else if (i > 0 && _sentenceEnd.hasMatch(said[i - 1])) {
+        bond = Bond.head;
+      }
+    }
     pieces.add(Piece(from, b, bond));
   }
   return pieces;

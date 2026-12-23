@@ -1,8 +1,10 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'calm.dart';
 import 'fitting.dart';
 import 'options.dart';
 import 'solver.dart';
@@ -55,7 +57,14 @@ class EvenEdgeLine {
 /// `EvenEdgeText` uses this to lay itself out. Use it directly to get the very
 /// same lines elsewhere, in a painter for instance.
 class EvenEdgeLayout {
-  EvenEdgeLayout._(this._original, this._source, this._result);
+  EvenEdgeLayout._(
+    this._original,
+    this._source,
+    this._maxWidth,
+    this._options,
+    this._growth,
+    this._result,
+  );
 
   /// Lays [text] out to [maxWidth].
   ///
@@ -67,6 +76,11 @@ class EvenEdgeLayout {
   /// `SizedBox` of a set width is read by itself; for others pass
   /// [placeholderDimensions], one for each in order, `EvenEdgeWidgetSpan`s left
   /// out.
+  ///
+  /// For text that is still being written, pass the layout it had [before].
+  /// Where the new text carries on from the old, the lines that were full stay
+  /// as they are, so nothing already read moves. This works with
+  /// [EvenEdgeLevel.calm] only.
   factory EvenEdgeLayout.of(
     InlineSpan text, {
     required double maxWidth,
@@ -74,6 +88,7 @@ class EvenEdgeLayout {
     TextScaler textScaler = TextScaler.noScaling,
     Locale? locale,
     List<PlaceholderDimensions>? placeholderDimensions,
+    EvenEdgeLayout? before,
   }) {
     final source = Source.of(
       text,
@@ -81,15 +96,37 @@ class EvenEdgeLayout {
       locale: locale,
       placeholderDimensions: placeholderDimensions,
     );
+    final growth =
+        before != null &&
+            options.level == EvenEdgeLevel.calm &&
+            before._maxWidth == maxWidth &&
+            before._options == options
+        ? before._grownInto(source)
+        : _Growth.none;
     return EvenEdgeLayout._(
       text,
       source,
-      _cache.of(source).layout(maxWidth, options),
+      maxWidth,
+      options,
+      growth,
+      _cache.of(source).layout(maxWidth, options, growth),
     );
+  }
+
+  _Growth _grownInto(Source next) {
+    if (_source == next) return _growth;
+    if (!_source.isStartOf(next)) return _Growth.none;
+    return _Growth([
+      for (final line in lines)
+        if (!line.endsParagraph) line.end,
+    ], _source.text.length);
   }
 
   final InlineSpan _original;
   final Source _source;
+  final double _maxWidth;
+  final EvenEdgeOptions _options;
+  final _Growth _growth;
   final _Result _result;
 
   /// The text as read. Stand-ins are spelled out; any other inline widget is a
@@ -129,6 +166,27 @@ class EvenEdgeLayout {
 
   /// Drops everything measured so far. Happens by itself when fonts load.
   static void clearCache() => _cache.clear();
+}
+
+/// What is settled in a text that is being written.
+@immutable
+class _Growth {
+  const _Growth(this.ends, this.from);
+
+  static const none = _Growth([], -1);
+
+  /// Where the lines end that are full.
+  final List<int> ends;
+
+  /// How long the text was before. The paragraph this falls in is not done.
+  final int from;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _Growth && other.from == from && listEquals(other.ends, ends);
+
+  @override
+  int get hashCode => Object.hash(from, Object.hashAll(ends));
 }
 
 class _Result {
@@ -182,12 +240,12 @@ class _MeasuredText {
   final Source source;
 
   static const _widths = 8;
-  final _results = <(double, EvenEdgeOptions), _Result>{};
-  final _paragraphs = <bool, List<_Paragraph>>{};
+  final _results = <(double, EvenEdgeOptions, _Growth), _Result>{};
+  final _paragraphs = <(bool, bool), List<_Paragraph>>{};
 
-  _Result layout(double maxWidth, EvenEdgeOptions options) {
-    final key = (maxWidth, options);
-    final result = _results.remove(key) ?? _compute(maxWidth, options);
+  _Result layout(double maxWidth, EvenEdgeOptions options, _Growth growth) {
+    final key = (maxWidth, options, growth);
+    final result = _results.remove(key) ?? _compute(maxWidth, options, growth);
     _results[key] = result;
     if (_results.length > _widths) _results.remove(_results.keys.first);
     return result;
@@ -196,39 +254,60 @@ class _MeasuredText {
   /// Room given up when the lines do not come out as planned.
   static const _slack = [1.0, 3.0, 5.0, 7.0, 14.0, 24.0];
 
-  _Result _compute(double maxWidth, EvenEdgeOptions options) {
+  /// The same for lines that are not spaced, which come out as measured.
+  static const _calmSlack = [0.05, 1.0, 3.0, 7.0, 14.0, 24.0];
+
+  _Result _compute(double maxWidth, EvenEdgeOptions options, _Growth growth) {
     if (!options.enabled || !maxWidth.isFinite) return _natural(maxWidth);
-    final paragraphs = _paragraphs[options.breakCompounds] ??= _measure(
-      options.breakCompounds,
+    final calm = options.level == EvenEdgeLevel.calm;
+    final paragraphs = _paragraphs[(options.breakCompounds, calm)] ??= _measure(
+      breakCompounds: options.breakCompounds,
+      ownRules: calm,
     );
     // Tries used up by each paragraph. One that runs out is left as it was;
     // the others are not held up by it.
     final tries = [
       for (final p in paragraphs) p.measured == null ? _slack.length : 0,
     ];
-    final solved = List<ParagraphSolver?>.filled(paragraphs.length, null);
+    final solvers = List<ParagraphSolver?>.filled(paragraphs.length, null);
+    final solved = List<List<SolvedLine>?>.filled(paragraphs.length, null);
     final dirty = {for (var i = 0; i < tries.length; i++) i};
     while (true) {
       for (final i in dirty) {
-        solved[i] = null;
+        solvers[i] = solved[i] = null;
         if (tries[i] >= _slack.length) continue;
         final measured = paragraphs[i].measured!;
-        final measure = maxWidth - _slack[tries[i]];
-        if (measure <= measured.indent || measured.em <= 0) {
-          tries[i] = _slack.length;
-        } else {
-          solved[i] = ParagraphSolver(measured, measure, options);
+        final measure = maxWidth - (calm ? _calmSlack : _slack)[tries[i]];
+        if (measure > measured.indent && measured.em > 0) {
+          if (calm) {
+            final p = paragraphs[i];
+            solved[i] = solveCalm(
+              measured,
+              measure,
+              held: [
+                for (final (i, piece) in p.pieces.indexed)
+                  if (growth.ends.contains(piece.end)) i + 1,
+              ],
+              open: p.start < growth.from && growth.from <= p.end,
+            );
+          } else {
+            solvers[i] = ParagraphSolver(measured, measure, options);
+          }
         }
+        if (solved[i] == null && solvers[i] == null) tries[i] = _slack.length;
       }
       dirty.clear();
-      final live = solved.nonNulls.toList();
-      if (live.isEmpty) return _natural(maxWidth);
-      final edge = agreedEdge(live);
+      // The original has paragraphs agree on one edge.
+      if (solvers.nonNulls.toList() case final live when live.isNotEmpty) {
+        final edge = agreedEdge(live);
+        for (final (i, solver) in solvers.indexed) {
+          solved[i] = solver?.at(edge).lines;
+        }
+      }
+      if (solved.nonNulls.isEmpty) return _natural(maxWidth);
       final set = [
         for (final (i, p) in paragraphs.indexed)
-          solved[i] == null
-              ? null
-              : _fit(p, solved[i]!.at(edge).lines, maxWidth),
+          solved[i] == null ? null : _fit(p, solved[i]!, maxWidth),
       ];
       final result = _settle(paragraphs, set, maxWidth, options, dirty);
       if (result != null) return result;
@@ -417,10 +496,14 @@ class _MeasuredText {
 
   /// Reads every piece's place off the text set on one line, so that kerning
   /// across the spaces is counted too.
-  List<_Paragraph> _measure(bool breakCompounds) {
+  List<_Paragraph> _measure({
+    required bool breakCompounds,
+    required bool ownRules,
+  }) {
     final built = _build(const [], double.infinity);
     final paragraphs = [
-      for (final p in _split()) _measureParagraph(built, p, breakCompounds),
+      for (final p in _split())
+        _measureParagraph(built, p, breakCompounds, ownRules),
     ];
     built.dispose();
     return paragraphs;
@@ -430,6 +513,7 @@ class _MeasuredText {
     ui.Paragraph built,
     _Paragraph p,
     bool breakCompounds,
+    bool ownRules,
   ) {
     final text = source.text;
     if (!isSupported(text.substring(p.start, p.end))) return p;
@@ -444,6 +528,7 @@ class _MeasuredText {
       from,
       p.end,
       breakCompounds: breakCompounds,
+      ownRules: ownRules,
       isGlued: source.glued.isEmpty ? null : source.isGlued,
     );
     if (pieces.length < 2) return p;

@@ -21,7 +21,7 @@ import 'widget_span.dart';
 /// unbounded, or the reader has set their own text spacing in the system
 /// settings. A paragraph in a script this package does not handle, or whose
 /// lines do not come out as planned, falls back by itself.
-class EvenEdgeText extends StatelessWidget {
+class EvenEdgeText extends StatefulWidget {
   const EvenEdgeText(
     String this.data, {
     super.key,
@@ -88,7 +88,39 @@ class EvenEdgeText extends StatelessWidget {
   );
 
   @override
+  State<EvenEdgeText> createState() => _EvenEdgeTextState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(StringProperty('data', data ?? textSpan!.toPlainText()));
+    style?.debugFillProperties(properties);
+  }
+}
+
+/// What was last shown, for text that is still being written.
+class _Shown {
+  EvenEdgeLayout? layout;
+}
+
+class _EvenEdgeTextState extends State<EvenEdgeText> {
+  final _shown = _Shown();
+
+  @override
   Widget build(BuildContext context) {
+    final EvenEdgeText(
+      :data,
+      :textSpan,
+      :options,
+      :style,
+      :strutStyle,
+      :textAlign,
+      :textDirection,
+      :locale,
+      :textScaler,
+      :maxLines,
+      :textHeightBehavior,
+    ) = widget;
     final defaults = DefaultTextStyle.of(context);
     var look = style;
     if (look == null || look.inherit) look = defaults.style.merge(look);
@@ -120,16 +152,10 @@ class EvenEdgeText extends StatelessWidget {
             defaults.textHeightBehavior ??
             DefaultTextHeightBehavior.maybeOf(context),
         textDirection: direction,
+        shown: _shown,
       ),
-      draw: _text,
+      draw: widget._text,
     );
-  }
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(StringProperty('data', data ?? textSpan!.toPlainText()));
-    style?.debugFillProperties(properties);
   }
 }
 
@@ -146,6 +172,7 @@ class _Setup {
     required this.strutStyle,
     required this.textHeightBehavior,
     required this.textDirection,
+    required this.shown,
   });
 
   final InlineSpan span;
@@ -160,9 +187,15 @@ class _Setup {
   final StrutStyle? strutStyle;
   final TextHeightBehavior? textHeightBehavior;
   final TextDirection textDirection;
+  final _Shown shown;
 
-  /// The span to draw at [maxWidth].
-  InlineSpan at(double maxWidth, List<PlaceholderDimensions> widgets) {
+  /// The span to draw at [maxWidth], and to go on from next time if it is
+  /// [drawn].
+  InlineSpan at(
+    double maxWidth,
+    List<PlaceholderDimensions> widgets, {
+    bool drawn = false,
+  }) {
     if (!pinned || !maxWidth.isFinite) return span;
     if (!options.enabled && !holdsStandIn(span)) return span;
     EvenEdgeLayout lay(EvenEdgeOptions options) => EvenEdgeLayout.of(
@@ -172,8 +205,10 @@ class _Setup {
       textScaler: textScaler,
       locale: locale,
       placeholderDimensions: widgets.isEmpty ? null : widgets,
+      before: shown.layout,
     );
     var layout = lay(options);
+    if (drawn) shown.layout = layout;
     // Cut short, the last line shown is not the last line.
     if (maxLines case final max? when layout.lines.length > max) {
       if (layout.isEven) layout = lay(EvenEdgeOptions.off);
@@ -206,6 +241,7 @@ class _Setup {
       strutStyle: strutStyle,
       textHeightBehavior: textHeightBehavior,
       textDirection: textDirection,
+      shown: shown,
     ).at(maxWidth, widgets);
     final painter = TextPainter(
       text: TextSpan(style: style, children: [plain]),
@@ -266,7 +302,8 @@ class _RagBuilder extends AbstractLayoutBuilder<_Room> {
 
   @override
   Widget Function(BuildContext context, _Room room) get builder =>
-      (_, room) => draw(setup.at(room.constraints.maxWidth, room.widgets));
+      (_, room) =>
+          draw(setup.at(room.constraints.maxWidth, room.widgets, drawn: true));
 
   @override
   _RenderRag createRenderObject(BuildContext context) => _RenderRag(setup);
