@@ -27,21 +27,17 @@
   <link rel="manifest" href="manifest.json">
 
   <style>
-    @font-face {
-      font-family: "PT Serif";
-      src: url("assets/fonts/PT_Serif-Web-Regular.ttf");
-      font-display: swap;
-    }
     :root { --page: #fafaf9; --ink: #28282c; --quiet: #6a6a72; --bar: #ededeb; }
     :root.dark { --page: #1a1a1d; --ink: #e4e4e7; --quiet: #a0a0a8; --bar: #2e2e33; }
     html, body { margin: 0; background: var(--page); }
-    /* Stands where the page will be until Flutter has drawn it. */
+    /* Stands where the page will be until Flutter has drawn it. In fonts the
+       visitor has: waiting for ours would keep the page blank. */
     #soon {
       box-sizing: border-box; max-width: 1080px; margin: 0 auto;
       padding: 20px 20px 0; color: var(--quiet);
       font: 15px/1.2 Roboto, system-ui, sans-serif;
     }
-    #soon h1 { margin: 0 0 8px; font: 25px/1.2 "PT Serif", Georgia, serif; color: var(--ink); text-wrap: balance; }
+    #soon h1 { margin: 0 0 8px; font: 25px/1.2 Georgia, serif; color: var(--ink); text-wrap: balance; }
     #soon p { margin: 0; }
     #soon div { display: grid; gap: 14px; margin-top: 50px; max-width: 320px; }
     #soon i { height: 13px; border-radius: 3px; background: var(--bar); }
