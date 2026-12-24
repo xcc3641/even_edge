@@ -1,46 +1,75 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="$FLUTTER_BASE_HREF">
-
   <meta charset="UTF-8">
-  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="Tries even_edge on a page.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>even_edge: better line breaks for Flutter text</title>
+  <meta name="description" content="A Flutter widget that breaks lines of English text where they read best. Drag the column, change the level, try your own text.">
+  <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1a1a1d" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
 
-  <!-- iOS meta tags & icons -->
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="even_edge_example">
+  <!-- tool/build_demo.sh fills in the address of the demo. -->
+  <link rel="canonical" href="DEMO_URL">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="DEMO_URL">
+  <meta property="og:title" content="even_edge: better line breaks for Flutter text">
+  <meta property="og:description" content="The same words, broken where they read best. Try it with your own text.">
+  <meta property="og:image" content="DEMO_URLshare.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="One paragraph set twice, by Text and by EvenEdgeText. Two words are left stranded in the first.">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
-
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <title>even_edge</title>
   <link rel="manifest" href="manifest.json">
+
+  <style>
+    @font-face {
+      font-family: "PT Serif";
+      src: url("assets/fonts/PT_Serif-Web-Regular.ttf");
+      font-display: swap;
+    }
+    :root { --page: #fafaf9; --ink: #28282c; --quiet: #6a6a72; --bar: #ededeb; }
+    :root.dark { --page: #1a1a1d; --ink: #e4e4e7; --quiet: #a0a0a8; --bar: #2e2e33; }
+    html, body { margin: 0; background: var(--page); }
+    /* Stands where the page will be until Flutter has drawn it. */
+    #soon {
+      box-sizing: border-box; max-width: 1080px; margin: 0 auto;
+      padding: 20px 20px 0; color: var(--quiet);
+      font: 15px/1.2 Roboto, system-ui, sans-serif;
+    }
+    #soon h1 { margin: 0 0 8px; font: 25px/1.2 "PT Serif", Georgia, serif; color: var(--ink); text-wrap: balance; }
+    #soon p { margin: 0; }
+    #soon div { display: grid; gap: 14px; margin-top: 50px; max-width: 320px; }
+    #soon i { height: 13px; border-radius: 3px; background: var(--bar); }
+    #soon i:nth-child(3n) { width: 91%; }
+    #soon i:last-child { width: 42%; }
+    @media (min-width: 728px) {
+      #soon { padding: 48px 40px 0; font-size: 17px; }
+      #soon h1 { font-size: 36px; }
+      #soon div { margin-top: 66px; max-width: 380px; }
+    }
+  </style>
+  <script>
+    const asked = new URLSearchParams(location.search).get('theme');
+    if (asked ? asked === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) {
+      document.documentElement.classList.add('dark');
+    }
+    addEventListener('flutter-first-frame', () => document.getElementById('soon').remove());
+  </script>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
-
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
-  <script src="flutter_bootstrap.js" async></script>
+  <main id="soon">
+    <h1>Better line breaks for Flutter text</h1>
+    <p>The same words, broken where they read best.</p>
+    <noscript><p>The demo needs JavaScript. The pictures are on <a href="https://github.com/xcc3641/even_edge">GitHub</a>.</p></noscript>
+    <div aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </main>
+  <script>
+    {{flutter_bootstrap_js}}
+  </script>
 </body>
 </html>

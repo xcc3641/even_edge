@@ -1,23 +1,23 @@
 import 'dart:ui';
 
 import 'package:even_edge/even_edge.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
+import 'fonts.dart';
 import 'passages.dart';
-import 'settings.dart';
 
 /// Times one 200-word paragraph, then drags its column and counts frames.
 /// Open with `?page=bench`, or `?page=bench&level=natural`.
-class BenchApp extends StatefulWidget {
-  const BenchApp({super.key, required this.level});
+class BenchPage extends StatefulWidget {
+  const BenchPage({super.key, required this.level});
 
   final EvenEdgeLevel level;
 
   @override
-  State<BenchApp> createState() => _BenchAppState();
+  State<BenchPage> createState() => _BenchPageState();
 }
 
-class _BenchAppState extends State<BenchApp>
+class _BenchPageState extends State<BenchPage>
     with SingleTickerProviderStateMixin {
   static final _text = passages.join(' ').split(' ').take(200).join(' ');
   static const _style = TextStyle(
@@ -25,7 +25,6 @@ class _BenchAppState extends State<BenchApp>
     fontSize: 18,
     height: 1.5,
     letterSpacing: 0,
-    color: ink,
   );
 
   late final _drag = AnimationController(
@@ -135,25 +134,23 @@ class _BenchAppState extends State<BenchApp>
   }
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    home: Scaffold(
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final line in _report) Text(line),
-            const SizedBox(height: 24),
-            SizedBox(
-              width: 280 + 440 * Curves.easeInOut.transform(_drag.value),
-              child: EvenEdgeText(
-                _text,
-                style: _style,
-                options: _even ? _options : EvenEdgeOptions.off,
-              ),
+  Widget build(BuildContext context) => Scaffold(
+    body: SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final line in _report) Text(line),
+          const SizedBox(height: 24),
+          SizedBox(
+            width: 280 + 440 * Curves.easeInOut.transform(_drag.value),
+            child: EvenEdgeText(
+              _text,
+              style: _style,
+              options: _even ? _options : EvenEdgeOptions.off,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     ),
   );

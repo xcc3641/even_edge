@@ -1,4 +1,12 @@
-/// Written for this example.
+/// Written for this example, as is everything below. What the demo opens with.
+const pancake =
+    '“Quick!” shouted Bea. “It’s getting away!” The pancake had rolled off the '
+    'table, out of the kitchen and halfway down the hall. Dad ran after it with '
+    'the pan. The dog ran after Dad. I ran after the dog, because nobody else '
+    'was going to.\n'
+    '“Let it go,” said Dad, puffing. “That one has plans.”';
+
+/// Enough words to time.
 const passages = [
   'The piano on platform two had been out of tune since the floods. '
       'People played it anyway. In the morning it was scales, at lunch it '

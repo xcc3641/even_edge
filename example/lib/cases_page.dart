@@ -1,63 +1,81 @@
 import 'dart:async';
 
 import 'package:even_edge/even_edge.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'cases.dart';
-import 'compare_page.dart';
+import 'comparison.dart';
+import 'controls.dart';
+import 'look.dart';
+import 'page_frame.dart';
 import 'settings.dart';
 
-/// Every kind of text in [cases], as Flutter sets it and with an even edge.
+/// Every kind of text in [cases], as Flutter sets it and as this package does.
 class CasesPage extends StatelessWidget {
   const CasesPage(this.settings, {super.key});
 
   final Settings settings;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final width = settings.width.clamp(0.0, constraints.maxWidth - 48);
-      final both = constraints.maxWidth >= width * 2 + 48 + 64;
-      final writing = settings.group == cases.keys.first;
-      return Center(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (writing) _Writing(settings, width),
-            for (final c in cases[settings.group] ?? cases.values.first)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 36),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(c.name, style: const TextStyle(color: quiet)),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (both || !settings.even)
-                          _text(c, width, EvenEdgeOptions.off),
-                        if (both) const SizedBox(width: 48 - WidthHandle.width),
-                        if (both || settings.even)
-                          _text(c, width, settings.options),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-          ],
+  Widget build(BuildContext context) => PageFrame(
+    settings: settings,
+    name: 'cases',
+    builder: (context, room) {
+      final width = settings.widthIn(Comparison.roomOn(room));
+      final beside = Comparison.isBeside(room);
+      return [
+        const PageTitle('More kinds of text'),
+        Choice(
+          value: settings.group,
+          all: {for (final group in cases.keys) group: group},
+          pick: (v) => settings.set(() => settings.group = v),
         ),
-      );
+        const SizedBox(height: 28),
+        if (settings.group == cases.keys.first) _Writing(settings, width),
+        for (final c in cases[settings.group]!) ...[
+          Text(
+            c.plain ? '${c.name} (left as it is)' : c.name,
+            style: TextStyle(color: Look.of(context).quiet),
+          ),
+          const SizedBox(height: 8),
+          if (beside)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _text(context, c, width, EvenEdgeOptions.off),
+                const SizedBox(width: 40),
+                _text(context, c, width, settings.options),
+              ],
+            )
+          else ...[
+            _text(context, c, width, EvenEdgeOptions.off),
+            const SizedBox(height: 12),
+            _text(context, c, width, settings.options),
+          ],
+          const SizedBox(height: 36),
+        ],
+        Align(
+          alignment: Alignment.centerLeft,
+          child: LinkText(
+            'A page of a story, with words to tap',
+            onTap: () => Navigator.pushNamed(context, '/?page=story'),
+          ),
+        ),
+      ];
     },
   );
 
-  Widget _text(Case c, double width, EvenEdgeOptions options) => WidthHandle(
+  Widget _text(
+    BuildContext context,
+    Case c,
+    double width,
+    EvenEdgeOptions options,
+  ) => WidthHandle(
     settings: settings,
     textWidth: c.width ?? width,
     child: EvenEdgeText.rich(
       c.build(settings.size),
-      style: settings.style.copyWith(height: c.height),
+      style: settings.style(Look.of(context).ink).copyWith(height: c.height),
       options: options,
       textAlign: c.align,
       textDirection: c.direction,
@@ -110,20 +128,14 @@ class _WritingState extends State<_Writing> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        TextButton(
-          onPressed: _start,
-          style: TextButton.styleFrom(padding: EdgeInsets.zero),
-          child: const Text('Written as you watch'),
-        ),
+        LinkText('Written as you watch', onTap: _start),
         SizedBox(
           width: widget.width,
           height: widget.settings.size * 1.5 * 8,
           child: EvenEdgeText(
             _text.substring(0, _shown),
-            style: widget.settings.style,
-            options: widget.settings.even
-                ? widget.settings.options
-                : EvenEdgeOptions.off,
+            style: widget.settings.style(Look.of(context).ink),
+            options: widget.settings.options,
           ),
         ),
       ],

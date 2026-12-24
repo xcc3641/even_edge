@@ -11,25 +11,24 @@ dependencies:
     path: ../
   flutter:
     sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
+  material_ui: ^1.10.0
 
 dev_dependencies:
   flutter_lints: ^6.0.0
 
 flutter:
-  uses-material-design: true
+  uses-material-design: false
+  assets:
+    # Not needed for the first screen, so lib/fonts.dart loads them later.
+    - fonts/PT_Serif-Web-Italic.ttf
+    - fonts/Roboto-Italic.ttf
+    - fonts/VarelaRound-Regular.ttf
   fonts:
     - family: PT Serif
       fonts:
         - asset: fonts/PT_Serif-Web-Regular.ttf
-        - asset: fonts/PT_Serif-Web-Italic.ttf
-          style: italic
     - family: Roboto
       fonts:
         - asset: fonts/Roboto-Regular.ttf
-        - asset: fonts/Roboto-Italic.ttf
-          style: italic
-        - asset: fonts/Roboto-Medium.ttf
-          weight: 500
-    - family: Varela Round
-      fonts:
-        - asset: fonts/VarelaRound-Regular.ttf

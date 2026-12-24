@@ -1,9 +1,13 @@
 import 'package:even_edge/even_edge.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'cases.dart';
-import 'compare_page.dart';
+import 'comparison.dart';
+import 'controls.dart';
+import 'fonts.dart';
+import 'look.dart';
+import 'page_frame.dart';
 import 'passages.dart';
 import 'settings.dart';
 
@@ -26,7 +30,17 @@ class _StoryPageState extends State<StoryPage> {
   final _lit = <int>{16};
   final _recognizers = <TapGestureRecognizer>[];
 
+  late Look _look;
+
   Settings get settings => widget.settings;
+
+  @override
+  void initState() {
+    super.initState();
+    // Speech is in italics.
+    askForFont(serif);
+    askForFont(sans);
+  }
 
   @override
   void dispose() {
@@ -46,10 +60,7 @@ class _StoryPageState extends State<StoryPage> {
 
   /// The page, either to be read and tapped or only to be measured.
   TextSpan _span({required bool live}) {
-    final speech = settings.style.copyWith(
-      fontStyle: FontStyle.italic,
-      color: const Color(0xff4a4a8a),
-    );
+    const speech = TextStyle(fontStyle: FontStyle.italic);
     final children = <InlineSpan>[];
     var offset = 0;
     for (final (i, paragraph) in story.indexed) {
@@ -89,7 +100,7 @@ class _StoryPageState extends State<StoryPage> {
         children.add(_word(token, style, first: at == 0, tap: tap));
       }
     }
-    return TextSpan(style: settings.style, children: children);
+    return TextSpan(style: settings.style(_look.ink), children: children);
   }
 
   TextSpan _word(
@@ -111,41 +122,35 @@ class _StoryPageState extends State<StoryPage> {
         );
 
   @override
-  Widget build(BuildContext context) {
-    _clear();
-    // Hyphenated words can be tapped too, and a widget cannot be split.
-    final options = settings.even
-        ? EvenEdgeOptions(
-            level: settings.level,
-            maxTracking: settings.tracking,
-            maxWordSpacing: settings.wordSpacing,
-            breakCompounds: false,
-          )
-        : EvenEdgeOptions.off;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = settings.width.clamp(0.0, constraints.maxWidth - 48);
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            WidthHandle(
-              settings: settings,
-              textWidth: width,
-              child: CustomPaint(
-                painter: _Rules(
-                  _span(live: false),
-                  options,
-                  settings.size * 1.5,
-                ),
-                child: EvenEdgeText.rich(_span(live: true), options: options),
-              ),
+  Widget build(BuildContext context) => PageFrame(
+    settings: settings,
+    name: 'story',
+    builder: (context, room) {
+      _clear();
+      _look = Look.of(context);
+      // Hyphenated words can be tapped too, and a widget cannot be split.
+      final options = EvenEdgeOptions(
+        level: settings.level,
+        breakCompounds: false,
+      );
+      return [
+        const PageTitle('A page of a story'),
+        WidthHandle(
+          settings: settings,
+          textWidth: settings.widthIn(Comparison.roomOn(room)),
+          child: CustomPaint(
+            painter: _Rules(
+              _span(live: false),
+              options,
+              settings.size * 1.5,
+              _look.line,
             ),
-          ],
-        );
-      },
-    );
-  }
+            child: EvenEdgeText.rich(_span(live: true), options: options),
+          ),
+        ),
+      ];
+    },
+  );
 }
 
 /// Draws a rule under every line, measuring the text a second time.
@@ -153,11 +158,12 @@ class _StoryPageState extends State<StoryPage> {
 /// It never sees the highlighted words, only plain text, and still lands under
 /// the right lines: the same text gives the same lines.
 class _Rules extends CustomPainter {
-  _Rules(this.span, this.options, this.indent);
+  _Rules(this.span, this.options, this.indent, this.color);
 
   final TextSpan span;
   final EvenEdgeOptions options;
   final double indent;
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -179,7 +185,7 @@ class _Rules extends CustomPainter {
           ])
           ..layout(maxWidth: size.width);
     final paint = Paint()
-      ..color = const Color(0xffbcd7ee)
+      ..color = color
       ..strokeWidth = 1;
     for (final line in painter.computeLineMetrics()) {
       final y = line.baseline + 5;
@@ -190,5 +196,8 @@ class _Rules extends CustomPainter {
 
   @override
   bool shouldRepaint(_Rules old) =>
-      old.span != span || old.options != options || old.indent != indent;
+      old.span != span ||
+      old.options != options ||
+      old.indent != indent ||
+      old.color != color;
 }

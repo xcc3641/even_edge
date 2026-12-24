@@ -1,5 +1,5 @@
 import 'package:even_edge/even_edge.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
 /// One kind of text a page may hold.
 class Case {
@@ -321,7 +321,7 @@ class Highlight extends StatelessWidget {
         bottom: 1,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: const Color(0xffffd84d),
+            color: const Color(0x66f0b429),
             borderRadius: BorderRadius.circular(5),
           ),
         ),
