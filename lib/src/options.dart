@@ -29,6 +29,7 @@ enum EvenEdgeLevel {
 /// What the line breaker may do.
 @immutable
 class EvenEdgeOptions {
+  /// With nothing given: line breaks alone, as [EvenEdgeLevel.calm] sets them.
   const EvenEdgeOptions({
     this.enabled = true,
     this.level = EvenEdgeLevel.calm,
@@ -53,6 +54,7 @@ class EvenEdgeOptions {
   /// When false the text wraps as in a plain `Text`.
   final bool enabled;
 
+  /// How far to go for an even edge.
   final EvenEdgeLevel level;
 
   final double? _maxTracking;

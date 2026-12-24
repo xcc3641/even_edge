@@ -14,6 +14,7 @@ import 'words.dart';
 /// One line of an [EvenEdgeLayout].
 @immutable
 class EvenEdgeLine {
+  /// Made by [EvenEdgeLayout.of].
   const EvenEdgeLine({
     required this.number,
     required this.start,
@@ -28,9 +29,10 @@ class EvenEdgeLine {
   /// [TextPainter.computeLineMetrics].
   final int number;
 
-  /// Where the line starts and ends in [EvenEdgeLayout.text], without the space
-  /// it ends on.
+  /// Where the line starts in [EvenEdgeLayout.text].
   final int start;
+
+  /// Where the line ends in [EvenEdgeLayout.text], without the space it ends on.
   final int end;
 
   /// From the left edge to the end of the last letter, first-line indent
@@ -41,8 +43,10 @@ class EvenEdgeLine {
   /// about the rag.
   final bool endsParagraph;
 
-  /// Pixels added after each letter, and to each word space on top of that.
+  /// Pixels added after each letter.
   final double letterSpacing;
+
+  /// Pixels added to each word space, on top of [letterSpacing].
   final double wordSpacing;
 
   @override
@@ -133,6 +137,7 @@ class EvenEdgeLayout {
   /// U+FFFC.
   String get text => _source.text;
 
+  /// The lines from top to bottom, blank ones left out.
   List<EvenEdgeLine> get lines => _result.lines;
 
   /// Whether any paragraph was changed. False when the options are off, or

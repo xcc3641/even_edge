@@ -40,14 +40,16 @@ EvenEdgeText(
 )
 ```
 
-It takes what `Text` takes. For mixed styles, links and inline widgets there is `EvenEdgeText.rich`. Put paragraphs that belong together in one widget, separated by `\n`.
+It takes what `Text` takes, but for `softWrap` and `textWidthBasis`. For mixed styles, links and inline widgets there is `EvenEdgeText.rich`. Put paragraphs that belong together in one widget, separated by `\n`.
 
 ## Three levels
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/levels-dark.png">
-  <img src="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/levels-light.png" width="860" alt="The same paragraph at the three levels. The right edge gets straighter from calm to meticulous, and the spacing changes more.">
-</picture>
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/levels-dark.png">
+    <img src="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/levels-light.png" width="860" alt="The same paragraph at the three levels. The right edge gets straighter from calm to meticulous, and the spacing changes more.">
+  </picture>
+</p>
 
 | Level | Changes | Choose it for |
 | --- | --- | --- |
@@ -86,8 +88,7 @@ Laying out 200 words at a new width takes about 1 ms in Chrome on an Apple silic
 
 ## More
 
-- [Guide](https://github.com/xcc3641/even_edge/blob/main/doc/guide.md): text that appears bit by bit, swapping a word for a widget, the same lines in your own painter, tests
-- [More kinds of text][demo], linked at the foot of the demo: dialogue, small and large sizes, hard cases
+[Guide](https://github.com/xcc3641/even_edge/blob/main/doc/guide.md): text that appears bit by bit, swapping a word for a widget, the same lines in your own painter, tests
 
 ## Credits
 

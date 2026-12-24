@@ -6,9 +6,9 @@ import 'options.dart';
 import 'setup.dart';
 import 'widget_span.dart';
 
-/// Left-aligned English text with an even right edge.
+/// English text whose lines end where they read best.
 ///
-/// Takes what `Text` takes and draws it with `Text`. Only where lines end
+/// Takes what `Text` takes, but for `softWrap` and `textWidthBasis`, and draws it with `Text`. Only where lines end
 /// differs, and with levels other than [EvenEdgeLevel.calm] the letter and word
 /// spacing too. The words, and what is copied or read aloud, stay the same.
 ///
@@ -21,6 +21,7 @@ import 'widget_span.dart';
 /// settings. A paragraph in a script this package does not handle, or whose
 /// lines do not come out as planned, falls back by itself.
 class EvenEdgeText extends StatefulWidget {
+  /// A text in one style, as with [Text.new].
   const EvenEdgeText(
     String this.data, {
     super.key,
@@ -38,6 +39,7 @@ class EvenEdgeText extends StatefulWidget {
     this.selectionColor,
   }) : textSpan = null;
 
+  /// A text of many styles, with links or inline widgets, as with [Text.rich].
   const EvenEdgeText.rich(
     InlineSpan this.textSpan, {
     super.key,
@@ -55,20 +57,46 @@ class EvenEdgeText extends StatefulWidget {
     this.selectionColor,
   }) : data = null;
 
+  /// The text. Null for [EvenEdgeText.rich].
   final String? data;
+
+  /// The text as spans. Null unless this is [EvenEdgeText.rich].
   final InlineSpan? textSpan;
+
+  /// How the lines are broken, and what else may change.
   final EvenEdgeOptions options;
 
+  /// As [Text.style].
   final TextStyle? style;
+
+  /// As [Text.strutStyle].
   final StrutStyle? strutStyle;
+
+  /// As [Text.textAlign]. Only text aligned to the left is improved.
   final TextAlign? textAlign;
+
+  /// As [Text.textDirection]. Only left-to-right text is improved.
   final TextDirection? textDirection;
+
+  /// As [Text.locale].
   final Locale? locale;
+
+  /// As [Text.overflow].
   final TextOverflow? overflow;
+
+  /// As [Text.textScaler].
   final TextScaler? textScaler;
+
+  /// As [Text.maxLines]. Text that does not fit is laid out as by [Text].
   final int? maxLines;
+
+  /// As [Text.semanticsLabel].
   final String? semanticsLabel;
+
+  /// As [Text.textHeightBehavior].
   final TextHeightBehavior? textHeightBehavior;
+
+  /// As [Text.selectionColor].
   final Color? selectionColor;
 
   Text _text(InlineSpan span) => Text.rich(

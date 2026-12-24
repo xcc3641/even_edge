@@ -1,4 +1,4 @@
-/// Evens out the ragged right edge of left-aligned English text.
+/// Better line breaks for left-aligned English text.
 ///
 /// Use [EvenEdgeText] where you would use `Text`, and [EvenEdgeLayout.of] when
 /// you need the same line breaks outside a widget.

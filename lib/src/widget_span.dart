@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 /// [EvenEdgeOptions.breakCompounds] to false where hyphenated words are
 /// swapped.
 class EvenEdgeWidgetSpan extends WidgetSpan {
+  /// Puts what [builder] makes where [text] would be.
   EvenEdgeWidgetSpan({required this.text, required this.builder, super.style})
     : super(
         alignment: PlaceholderAlignment.baseline,

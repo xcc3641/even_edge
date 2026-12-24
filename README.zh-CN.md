@@ -42,14 +42,16 @@ EvenEdgeText(
 )
 ```
 
-参数和 `Text` 一样。混排样式、链接、行内组件用 `EvenEdgeText.rich`。同一篇的几段放进同一个组件，用 `\n` 隔开。
+参数和 `Text` 一样，只少了 `softWrap` 和 `textWidthBasis`。混排样式、链接、行内组件用 `EvenEdgeText.rich`。同一篇的几段放进同一个组件，用 `\n` 隔开。
 
 ## 三档怎么选
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/levels-dark.png">
-  <img src="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/levels-light.png" width="860" alt="同一段文字的三档效果。从 calm 到 meticulous，右边缘越来越齐，间距也改得越来越多。">
-</picture>
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/levels-dark.png">
+    <img src="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/levels-light.png" width="860" alt="同一段文字的三档效果。从 calm 到 meticulous，右边缘越来越齐，间距也改得越来越多。">
+  </picture>
+</p>
 
 | 档位 | 改什么 | 适合 |
 | --- | --- | --- |
@@ -88,8 +90,7 @@ EvenEdgeText(
 
 ## 更多
 
-- [详细指南（英文）](https://github.com/xcc3641/even_edge/blob/main/doc/guide.md)：逐字出现的文字、把词换成组件、在自己的 painter 里用、测试
-- [更多文字类型][demo]，入口在演示页底部：对话、大小字号、难排的情况
+[详细指南（英文）](https://github.com/xcc3641/even_edge/blob/main/doc/guide.md)：逐字出现的文字、把词换成组件、在自己的 painter 里用、测试
 
 ## 致谢
 
