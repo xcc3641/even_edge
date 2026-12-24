@@ -58,8 +58,10 @@ It takes the same parameters as `Text`, except `softWrap` and `textWidthBasis`. 
 | Level | Changes | Choose it for |
 | --- | --- | --- |
 | `calm` (default) | Line breaks only | Phones, narrow columns, most text |
-| `natural` | Spacing too, a little | Wider columns that want a straighter edge |
-| `meticulous` | Spacing too, twice as much | The straightest edge, where spacing may show |
+| `natural` | Spacing too, a little | Wider columns, for a straighter edge |
+| `meticulous` | Spacing too, twice as much | The straightest edge, if you accept that the spacing shows |
+
+`calm` leaves the fewest words stranded. The other two give up some of that for the edge.
 
 ```dart
 EvenEdgeText(
@@ -82,7 +84,7 @@ If only one paragraph has a script other than Latin, or a word wider than the co
 ## Limits
 
 - The rules are for English. Other languages in Latin script work, without rules of their own.
-- It improves most widths, not every one. In some, a word is still left stranded.
+- It improves most widths, not every one. A word can still be left stranded, now and then one that `Text` would not strand.
 - There is no hyphenation.
 - While a column is dragged wider, a word now and then moves back down a line. Plain `Text` never does that.
 
