@@ -35,20 +35,20 @@ class CasesPage extends StatelessWidget {
         for (final c in cases[settings.group]!) ...[
           Text(
             c.plain ? '${c.name} (left as it is)' : c.name,
-            style: TextStyle(color: Look.of(context).quiet),
+            style: const TextStyle(fontSize: 15),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           if (beside)
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _text(context, c, width, EvenEdgeOptions.off),
+                _text(context, c, width, null),
                 const SizedBox(width: 40),
                 _text(context, c, width, settings.options),
               ],
             )
           else ...[
-            _text(context, c, width, EvenEdgeOptions.off),
+            _text(context, c, width, null),
             const SizedBox(height: 12),
             _text(context, c, width, settings.options),
           ],
@@ -69,20 +69,32 @@ class CasesPage extends StatelessWidget {
     BuildContext context,
     Case c,
     double width,
-    EvenEdgeOptions options,
-  ) => WidthHandle(
-    settings: settings,
-    textWidth: c.width ?? width,
-    child: EvenEdgeText.rich(
-      c.build(settings.size),
-      style: settings.style(Look.of(context).ink).copyWith(height: c.height),
-      options: options,
-      textAlign: c.align,
-      textDirection: c.direction,
-      textScaler: TextScaler.linear(c.scale),
-      maxLines: c.maxLines,
-      overflow: c.maxLines == null ? null : TextOverflow.ellipsis,
-    ),
+    EvenEdgeOptions? options,
+  ) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        options == null ? 'Text' : 'EvenEdgeText',
+        style: TextStyle(fontSize: 13, color: Look.of(context).quiet),
+      ),
+      const SizedBox(height: 4),
+      WidthHandle(
+        settings: settings,
+        textWidth: c.width ?? width,
+        child: EvenEdgeText.rich(
+          c.build(settings.size),
+          style: settings
+              .style(Look.of(context).ink)
+              .copyWith(height: c.height),
+          options: options ?? EvenEdgeOptions.off,
+          textAlign: c.align,
+          textDirection: c.direction,
+          textScaler: TextScaler.linear(c.scale),
+          maxLines: c.maxLines,
+          overflow: c.maxLines == null ? null : TextOverflow.ellipsis,
+        ),
+      ),
+    ],
   );
 }
 
@@ -128,7 +140,10 @@ class _WritingState extends State<_Writing> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        LinkText('Written as you watch', onTap: _start),
+        Transform.translate(
+          offset: const Offset(-8, 0),
+          child: LinkText('Written as you watch', onTap: _start),
+        ),
         SizedBox(
           width: widget.width,
           height: widget.settings.size * 1.5 * 8,

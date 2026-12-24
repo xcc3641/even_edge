@@ -66,6 +66,8 @@ class Look extends ThemeExtension<Look> {
       outline: line,
       outlineVariant: line,
     ),
+    visualDensity: VisualDensity.standard,
+    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
     splashFactory: NoSplash.splashFactory,
     sliderTheme: SliderThemeData(
       trackHeight: 2,

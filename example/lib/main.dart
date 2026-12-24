@@ -53,7 +53,7 @@ class _ExampleAppState extends State<ExampleApp> {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'even_edge: better line breaks for Flutter text',
+    title: 'even_edge: better line breaks for English text in Flutter',
     debugShowCheckedModeBanner: false,
     theme: Look.light.theme,
     darkTheme: Look.dark.theme,

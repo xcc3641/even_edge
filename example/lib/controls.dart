@@ -67,6 +67,20 @@ class LevelChoice extends StatelessWidget {
   );
 }
 
+/// What the chosen level does, in a few words.
+class LevelNote extends StatelessWidget {
+  const LevelNote(this.level, {super.key});
+
+  final EvenEdgeLevel level;
+
+  @override
+  Widget build(BuildContext context) => Text(switch (level) {
+    EvenEdgeLevel.calm => 'Moves line breaks only',
+    EvenEdgeLevel.natural => 'Also adjusts spacing, a little',
+    EvenEdgeLevel.meticulous => 'Also adjusts spacing, twice as much',
+  }, style: TextStyle(fontSize: 13, color: Look.of(context).quiet));
+}
+
 class FontChoice extends StatelessWidget {
   const FontChoice(this.settings, {super.key});
 
@@ -139,6 +153,33 @@ class Dial extends StatelessWidget {
   }
 }
 
+class PasteButton extends StatelessWidget {
+  const PasteButton({super.key, required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final look = Look.of(context);
+    return OutlinedButton(
+      onPressed: onTap,
+      style: OutlinedButton.styleFrom(
+        foregroundColor: look.ink,
+        side: BorderSide(color: look.quiet),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        minimumSize: const Size(0, 40),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        textStyle: const TextStyle(
+          fontFamily: sans,
+          fontSize: 14,
+          letterSpacing: 0,
+        ),
+      ),
+      child: const Text('Paste text'),
+    );
+  }
+}
+
 /// Text that does something.
 class LinkText extends StatelessWidget {
   const LinkText(this.text, {super.key, required this.onTap});
@@ -201,13 +242,9 @@ class WidthHandle extends StatelessWidget {
                   alignment: Alignment.center,
                   children: [
                     VerticalDivider(width: 1, color: look.line),
-                    Container(
-                      width: 5,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: look.quiet,
-                        borderRadius: BorderRadius.circular(3),
-                      ),
+                    CustomPaint(
+                      size: const Size(width, 32),
+                      painter: _Grip(fill: look.ink, arrows: look.page),
                     ),
                   ],
                 ),
@@ -218,4 +255,39 @@ class WidthHandle extends StatelessWidget {
       ),
     );
   }
+}
+
+/// What to take hold of: an arrow each way.
+class _Grip extends CustomPainter {
+  const _Grip({required this.fill, required this.arrows});
+
+  final Color fill;
+  final Color arrows;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(8)),
+      Paint()..color = fill,
+    );
+    final center = size.center(Offset.zero);
+    final line = Paint()
+      ..color = arrows
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    for (final way in const [-1.0, 1.0]) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(center.dx + way * 3.5, center.dy - 4)
+          ..lineTo(center.dx + way * 7.5, center.dy)
+          ..lineTo(center.dx + way * 3.5, center.dy + 4),
+        line,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Grip old) => old.fill != fill || old.arrows != arrows;
 }

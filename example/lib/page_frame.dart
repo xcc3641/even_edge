@@ -9,20 +9,23 @@ import 'look.dart';
 import 'own_text.dart';
 import 'settings.dart';
 
-/// A page with the controls at hand: above the text where there is room, along
-/// the bottom of a phone.
+/// A page with the controls at hand along the bottom.
 class PageFrame extends StatefulWidget {
   const PageFrame({
     super.key,
     required this.settings,
     required this.builder,
     this.name,
+    this.hasOwnControls = false,
   });
 
   final Settings settings;
 
   /// What `?page=` says. Null for the front page.
   final String? name;
+
+  /// Whether a wide page brings [Controls] itself.
+  final bool hasOwnControls;
 
   /// The page itself, given how wide it is.
   final List<Widget> Function(BuildContext context, double room) builder;
@@ -98,7 +101,13 @@ class _PageFrameState extends State<PageFrame> {
             return Column(
               children: [
                 Expanded(child: page),
-                _Bar(settings, room: room, wide: wide),
+                if (!wide || !widget.hasOwnControls)
+                  _Bar(
+                    settings,
+                    room: room,
+                    wide: wide,
+                    front: widget.name == null,
+                  ),
               ],
             );
           },
@@ -108,17 +117,58 @@ class _PageFrameState extends State<PageFrame> {
   );
 }
 
+/// The controls of the front page, for where there is room to have them right
+/// above the text.
+class Controls extends StatelessWidget {
+  const Controls(this.settings, {super.key, required this.room});
+
+  final Settings settings;
+  final double room;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          LevelChoice(settings),
+          const SizedBox(height: 6),
+          LevelNote(settings.level),
+        ],
+      ),
+      const SizedBox(width: 24),
+      Expanded(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 40),
+          child: Dial.width(settings, Comparison.roomOn(room)),
+        ),
+      ),
+      const SizedBox(width: 24),
+      PasteButton(onTap: () => editText(context, settings)),
+    ],
+  );
+}
+
 class _Bar extends StatelessWidget {
-  const _Bar(this.settings, {required this.room, required this.wide});
+  const _Bar(
+    this.settings, {
+    required this.room,
+    required this.wide,
+    required this.front,
+  });
 
   final Settings settings;
   final double room;
   final bool wide;
 
+  /// Whether this is the front page.
+  final bool front;
+
   @override
   Widget build(BuildContext context) {
     final width = Dial.width(settings, Comparison.roomOn(room));
-    final own = LinkText('Your text', onTap: () => editText(context, settings));
+    final paste = PasteButton(onTap: () => editText(context, settings));
     return DecoratedBox(
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: Look.of(context).line)),
@@ -140,20 +190,22 @@ class _Bar extends StatelessWidget {
                         Expanded(flex: 2, child: Dial.size(settings)),
                         const SizedBox(width: 20),
                         FontChoice(settings),
-                        const SizedBox(width: 8),
                       ],
-                      own,
                     ],
                   )
                 : Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Row(children: [Expanded(child: LevelChoice(settings))]),
+                      if (front) ...[
+                        const SizedBox(height: 4),
+                        LevelNote(settings.level),
+                        const SizedBox(height: 4),
+                      ],
                       Row(
                         children: [
                           Expanded(child: width),
-                          const SizedBox(width: 4),
-                          own,
+                          if (front) ...[const SizedBox(width: 12), paste],
                         ],
                       ),
                     ],

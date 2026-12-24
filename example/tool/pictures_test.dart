@@ -39,80 +39,69 @@ void main() {
     ('light', Look.light),
     ('dark', Look.dark),
   ]) {
-    testWidgets('moving, $name', (tester) async {
-      // Widths and how long each is shown, in seconds: rests, and what is
-      // between them.
-      const rests = [262.0, 232.0, 250.0];
-      final list = StringBuffer();
-      var n = 0;
-      Future<void> frame(double width, double seconds) async {
-        final file = '$_frames/$name-${n++}.png';
+    // Side by side, and for phones one above the other.
+    for (final (shape, beside, page, height) in const [
+      ('wide', true, 680.0, 348.0),
+      ('narrow', false, 334.0, 672.0),
+    ]) {
+      testWidgets('moving, $name, $shape', (tester) async {
+        // Widths and how long each is shown, in seconds: rests, and what is
+        // between them.
+        const rests = [262.0, 232.0, 250.0];
+        final list = StringBuffer();
+        var n = 0;
+        Future<void> frame(double width, double seconds) async {
+          final file = '$_frames/$name-$shape-${n++}.png';
+          await _draw(
+            tester,
+            file,
+            look,
+            width: page,
+            height: height,
+            scale: 2,
+            child: Comparison(
+              _set(passages.first, width),
+              room: page - 48,
+              beside: beside,
+            ),
+          );
+          list.write("file '$file'\nduration $seconds\n");
+        }
+
+        for (var i = 0; i < rests.length; i++) {
+          final from = rests[i], to = rests[(i + 1) % rests.length];
+          await frame(from, 1.8);
+          final step = to > from ? 1 : -1;
+          for (var w = from + step; w != to; w += step) {
+            await frame(w, 0.08);
+          }
+        }
+        await frame(rests.first, 0.08);
+        File('$_frames/$name-$shape.txt').writeAsStringSync('$list');
+      });
+    }
+
+    for (final (shape, width) in const [('wide', 960.0), ('narrow', 331.0)]) {
+      testWidgets('levels, $name, $shape', (tester) async {
+        final levels = [
+          for (final level in EvenEdgeLevel.values) _Level(level, look),
+        ];
         await _draw(
           tester,
-          file,
+          '../doc/levels-$name-$shape.png',
           look,
-          width: 680,
-          height: 348,
-          scale: 2,
-          child: Comparison(
-            _set(passages.first, width),
-            room: 632,
-            beside: true,
-          ),
-        );
-        list.write("file '$file'\nduration $seconds\n");
-      }
-
-      for (var i = 0; i < rests.length; i++) {
-        final from = rests[i], to = rests[(i + 1) % rests.length];
-        await frame(from, 1.8);
-        final step = to > from ? 1 : -1;
-        for (var w = from + step; w != to; w += step) {
-          await frame(w, 0.08);
-        }
-      }
-      await frame(rests.first, 0.08);
-      File('$_frames/$name.txt').writeAsStringSync('$list');
-    });
-
-    testWidgets('levels, $name', (tester) async {
-      await _draw(
-        tester,
-        '../doc/levels-$name.png',
-        look,
-        width: 860,
-        scale: 2,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            for (final (label, level) in const [
-              ('calm', EvenEdgeLevel.calm),
-              ('natural', EvenEdgeLevel.natural),
-              ('meticulous', EvenEdgeLevel.meticulous),
-            ])
-              SizedBox(
-                width: 250,
-                child: Column(
+          width: width,
+          scale: shape == 'wide' ? 1720 / 960 : 2,
+          child: shape == 'wide'
+              ? Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      label,
-                      style: TextStyle(fontSize: 14, color: look.quiet),
-                    ),
-                    const SizedBox(height: 8),
-                    EvenEdgeText(
-                      passages.first,
-                      style: _set('', 250).style(look.ink),
-                      options: EvenEdgeOptions(level: level),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      );
-    });
+                  children: levels,
+                )
+              : Column(spacing: 24, children: levels),
+        );
+      });
+    }
   }
 
   testWidgets('for the package page', (tester) async {
@@ -138,16 +127,58 @@ void main() {
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          Text(
+            'even_edge',
+            style: TextStyle(fontSize: 20, color: Look.light.quiet),
+          ),
+          const SizedBox(height: 6),
           const Text(
-            'Better line breaks for Flutter text',
+            'Better line breaks for English text in Flutter',
             style: TextStyle(fontFamily: serif, fontSize: 34),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 30),
           Comparison(_set(pancake, 380), room: 864),
         ],
       ),
     );
   });
+}
+
+/// One text at one level, with a line where the column ends.
+class _Level extends StatelessWidget {
+  const _Level(this.level, this.look);
+
+  static const _width = 276.0;
+  static const _text =
+      '“Does it ever answer?” asked Tom, who lived at number nine. “Not in '
+      'words,” said the lamp lady. “It leans a little to the left. That is how '
+      'you know it has been listening.”';
+
+  final EvenEdgeLevel level;
+  final Look look;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(level.name, style: TextStyle(fontSize: 16, color: look.quiet)),
+      const SizedBox(height: 8),
+      DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(right: BorderSide(color: look.quiet)),
+        ),
+        child: Container(
+          width: _width + 6,
+          padding: const EdgeInsets.only(right: 6),
+          child: EvenEdgeText(
+            _text,
+            style: _set('', _width).style(look.ink),
+            options: EvenEdgeOptions(level: level),
+          ),
+        ),
+      ),
+    ],
+  );
 }
 
 Future<void> _draw(

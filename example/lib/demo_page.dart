@@ -19,12 +19,13 @@ class DemoPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PageFrame(
     settings: settings,
+    hasOwnControls: true,
     builder: (context, room) {
       final look = Look.of(context);
       final wide = Comparison.isBeside(room);
       return [
         EvenEdgeText(
-          'Better line breaks for Flutter text',
+          'Better line breaks for English text in Flutter',
           style: TextStyle(
             fontFamily: serif,
             fontSize: wide ? 36 : 25,
@@ -33,10 +34,14 @@ class DemoPage extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'The same words, broken where they read best.',
+          'Marked words are cut off from their phrase.',
           style: TextStyle(fontSize: wide ? 17 : 15, color: look.quiet),
         ),
-        SizedBox(height: wide ? 36 : 20),
+        SizedBox(height: wide ? 28 : 20),
+        if (wide) ...[
+          Controls(settings, room: room),
+          const SizedBox(height: 32),
+        ],
         Comparison(settings, room: room),
         const SizedBox(height: 48),
         const _Install(),

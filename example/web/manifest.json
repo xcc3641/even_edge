@@ -1,7 +1,7 @@
 {
   "name": "even_edge",
   "short_name": "even_edge",
-  "description": "Better line breaks for Flutter text.",
+  "description": "Better line breaks for English text in Flutter.",
   "start_url": ".",
   "display": "browser",
   "background_color": "#fafaf9",

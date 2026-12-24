@@ -220,7 +220,7 @@ final Map<String, List<Case>> cases = {
     Case.text('Tight lines', _snow, height: 1.15),
     Case.text('Loose lines', _snow, height: 2),
   ],
-  'Hard': [
+  'Difficult': [
     Case.text(
       'A short address',
       'Write to the owls at owls@example.org or look at example.org/owls '
