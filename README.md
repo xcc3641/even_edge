@@ -1,7 +1,9 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/compare-dark.gif">
-    <img src="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/compare-light.gif" width="800" alt="One paragraph in a column that changes width. As plain Text, some words are always left stranded. As EvenEdgeText, none is.">
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/compare-dark-narrow.gif">
+    <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/compare-light-narrow.gif">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/compare-dark-wide.gif">
+    <img src="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/compare-light-wide.gif" width="800" alt="One paragraph in a column that changes width. As plain Text, some words are always left stranded. As EvenEdgeText, none is.">
   </picture>
 </p>
 
@@ -21,7 +23,7 @@
 
 **[Try it in your browser][demo]**: drag the column, change the level, paste your own text.
 
-`Text` fills a line and moves on. Sentences lose their last word to the next line, “Mr.” is parted from the name, and a paragraph ends on a single word. `EvenEdgeText` looks at the whole paragraph and picks better places to break. It never changes, adds or hyphenates a word.
+`Text` fills a line and moves on, so words get stranded, cut off from the words they belong with: “The” or “Mr.” at the end of a line, the last word of a sentence at the start of the next, one word alone at the end of a paragraph. Those are the marked ones above. `EvenEdgeText` looks at the whole paragraph and picks better places to break. It never changes, adds or hyphenates a word.
 
 ## Install
 
@@ -40,14 +42,16 @@ EvenEdgeText(
 )
 ```
 
-It takes what `Text` takes, but for `softWrap` and `textWidthBasis`. For mixed styles, links and inline widgets there is `EvenEdgeText.rich`. Put paragraphs that belong together in one widget, separated by `\n`.
+It takes the same parameters as `Text`, except `softWrap` and `textWidthBasis`. For mixed styles, links and inline widgets there is `EvenEdgeText.rich`. Put paragraphs that belong together in one widget, separated by `\n`.
 
 ## Three levels
 
 <p>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/levels-dark.png">
-    <img src="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/levels-light.png" width="860" alt="The same paragraph at the three levels. The right edge gets straighter from calm to meticulous, and the spacing changes more.">
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/levels-dark-narrow.png">
+    <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/levels-light-narrow.png">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/levels-dark-wide.png">
+    <img src="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/levels-light-wide.png" width="860" alt="The same paragraph at the three levels. The line on the right is the edge of the column: the text follows it more closely from calm to meticulous, and the spacing changes more.">
   </picture>
 </p>
 
@@ -73,7 +77,7 @@ You get the lines of plain `Text` when:
 - the reader has set their own letter or word spacing in the system settings
 - `options` is `EvenEdgeOptions.off`
 
-One paragraph does so on its own when it has a script other than Latin, or a word wider than the column.
+If only one paragraph has a script other than Latin, or a word wider than the column, only that paragraph falls back.
 
 ## Limits
 

@@ -1,7 +1,9 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/compare-dark.gif">
-    <img src="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/compare-light.gif" width="800" alt="同一段英文，栏宽来回变化。用 Text 总有词掉队，用 EvenEdgeText 没有。">
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/compare-dark-narrow.gif">
+    <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/compare-light-narrow.gif">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/compare-dark-wide.gif">
+    <img src="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/compare-light-wide.gif" width="800" alt="同一段英文，栏宽来回变化。用 Text 总有词掉队，用 EvenEdgeText 没有。">
   </picture>
 </p>
 
@@ -21,7 +23,7 @@
 
 **[在浏览器里试试][demo]**：拖栏宽、换档位、贴自己的英文。
 
-`Text` 只管把一行填满再换行：句子的最后一个词掉到下一行，“Mr.” 和名字分了家，段落末行只剩一个词。`EvenEdgeText` 看完整段再决定在哪里换行。它不改字、不加字，也不加连字符。
+`Text` 只管把一行填满再换行，于是有的词和同伴分了家：“The”“Mr.” 孤零零留在行尾，句子的最后一个词掉到下一行行首，段落末行只剩一个词。上图标出来的就是这些词。`EvenEdgeText` 看完整段再决定在哪里换行。它不改字、不加字，也不加连字符。
 
 > 只处理英文等拉丁字母文字。中文段落会按普通 `Text` 排。
 
@@ -48,8 +50,10 @@ EvenEdgeText(
 
 <p>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/levels-dark.png">
-    <img src="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/levels-light.png" width="860" alt="同一段文字的三档效果。从 calm 到 meticulous，右边缘越来越齐，间距也改得越来越多。">
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/levels-dark-narrow.png">
+    <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/levels-light-narrow.png">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/levels-dark-wide.png">
+    <img src="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/levels-light-wide.png" width="860" alt="同一段文字的三档效果。右侧的线是栏的边缘。从 calm 到 meticulous，文字越来越贴近它，间距也改得越来越多。">
   </picture>
 </p>
 
@@ -57,7 +61,7 @@ EvenEdgeText(
 | --- | --- | --- |
 | `calm`（默认） | 只改换行 | 手机、窄栏、大多数文字 |
 | `natural` | 也微调间距 | 栏宽一些，想要右边更齐 |
-| `meticulous` | 间距调整再大一倍 | 右边最齐，能接受间距看得出来 |
+| `meticulous` | 间距调整再大一倍 | 右边最齐，也能接受看得出来的间距变化 |
 
 ```dart
 EvenEdgeText(
@@ -79,14 +83,14 @@ EvenEdgeText(
 
 ## 限制
 
-- 规则为英文写。其他拉丁字母语言能用，但没有专门的规则。
+- 规则是为英文写的。其他拉丁字母语言能用，但没有专门的规则。
 - 大多数宽度会变好，不是每个宽度都行，有时仍会有词掉队。
 - 不支持连字符断词。
 - 把栏拖宽时，偶尔有词会退回下一行，普通 `Text` 不会这样。
 
 ## 速度
 
-200 个词换一个宽度重排，约 1 毫秒（Chrome，Apple 芯片的 Mac）。宽度没变时重建不用重算。
+200 个词在新宽度下重排约 1 毫秒（Chrome，Apple 芯片的 Mac）。宽度没变时重建不用重算。
 
 ## 更多
 
@@ -94,7 +98,7 @@ EvenEdgeText(
 
 ## 致谢
 
-`natural` 和 `meticulous` 移植自 Jean Chen 的 [Good Rag](https://github.com/jeanxcrj/good-rag)（[goodrag.design](https://goodrag.design/)）中英文左对齐的部分，按 MIT 许可使用。方法是 Jean Chen 的，默认档也由此发展而来。本包与 Good Rag 没有隶属关系。
+`natural` 和 `meticulous` 移植自 Jean Chen 的 [Good Rag](https://github.com/jeanxcrj/good-rag)（[goodrag.design](https://goodrag.design/)）里处理英文左对齐文本的部分，按 MIT 许可使用。方法是 Jean Chen 的，默认档也由此发展而来。本包与 Good Rag 没有隶属关系。
 
 ## 许可证
 
