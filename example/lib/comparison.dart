@@ -9,7 +9,7 @@ import 'settings.dart';
 /// The same words as Flutter sets them and as this package does, side by side
 /// or, where there is no room, one above the other.
 class Comparison extends StatelessWidget {
-  const Comparison(this.settings, {super.key, required this.room});
+  const Comparison(this.settings, {super.key, required this.room, this.beside});
 
   static const _gap = 40.0;
 
@@ -26,19 +26,23 @@ class Comparison extends StatelessWidget {
   /// The width of the page.
   final double room;
 
+  /// Whether the two are side by side. By default, where there is room.
+  final bool? beside;
+
   @override
   Widget build(BuildContext context) {
+    final beside = this.beside ?? isBeside(room);
     final width = settings.widthIn(roomOn(room));
     final before = _Column(settings, width, even: false);
     final after = _Column(settings, width, even: true);
-    return isBeside(room)
+    return beside
+        // Half the page each, so that neither moves when the other is dragged.
         ? Row(
-            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              before,
+              Expanded(child: before),
               const SizedBox(width: _gap),
-              after,
+              Expanded(child: after),
             ],
           )
         : Column(

@@ -1,27 +1,59 @@
-# even_edge
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/compare-dark.gif">
+    <img src="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/compare-light.gif" width="800" alt="One paragraph in a column that changes width. As plain Text, some words are always left stranded. As EvenEdgeText, none is.">
+  </picture>
+</p>
 
-English text that breaks its lines where a careful typesetter would.
+<h1 align="center">even_edge</h1>
 
-<img src="doc/compare.png" width="720" alt="Three paragraphs as plain Text, two of them ending on a single word, and as EvenEdgeText, where none does">
+<p align="center">Better line breaks for English text in Flutter.</p>
+
+<p align="center">
+  <b>English</b> · <a href="https://github.com/xcc3641/even_edge/blob/main/README.zh-CN.md">简体中文</a>
+</p>
+
+<p align="center">
+  <a href="https://pub.dev/packages/even_edge"><img src="https://img.shields.io/pub/v/even_edge.svg" alt="pub package"></a>
+  <a href="https://pub.dev/packages/even_edge/score"><img src="https://img.shields.io/pub/points/even_edge" alt="pub points"></a>
+  <a href="https://github.com/xcc3641/even_edge/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
+</p>
+
+**[Try it in your browser][demo]**: drag the column, change the level, paste your own text.
+
+`Text` fills a line and moves on. Sentences lose their last word to the next line, “Mr.” is parted from the name, and a paragraph ends on a single word. `EvenEdgeText` looks at the whole paragraph and picks better places to break. It never changes, adds or hyphenates a word.
+
+## Install
+
+```sh
+flutter pub add even_edge
+```
+
+## Use
 
 ```dart
+import 'package:even_edge/even_edge.dart';
+
 EvenEdgeText(
   'The piano on platform two had been out of tune since the floods. …',
   style: TextStyle(fontSize: 18, height: 1.5),
 )
 ```
 
-`Text` fills each line and moves on, so some lines stop well short, sentences lose their last word to the next line, and a paragraph can end on a single word. `EvenEdgeText` looks at the whole paragraph and picks better places to break. It leaves the spacing alone and never changes, adds or hyphenates a word. What is copied or read aloud is the original text.
+It takes what `Text` takes. For mixed styles, links and inline widgets there is `EvenEdgeText.rich`. Put paragraphs that belong together in one widget, separated by `\n`.
 
-It keeps together what belongs together: “Mr.” and the name, “4” and “p.m.”, “the” and what follows.
+## Three levels
 
-The other two levels are a Flutter port of the English, left-aligned part of [Good Rag](https://github.com/jeanxcrj/good-rag) by Jean Chen ([goodrag.design](https://goodrag.design/)), used under the MIT License. The method is hers, and the default level grew out of it; see [NOTICE](NOTICE). This package is not affiliated with Good Rag.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/levels-dark.png">
+  <img src="https://raw.githubusercontent.com/xcc3641/even_edge/main/doc/levels-light.png" width="860" alt="The same paragraph at the three levels. The right edge gets straighter from calm to meticulous, and the spacing changes more.">
+</picture>
 
-## Use
-
-`EvenEdgeText` takes what `Text` takes, and `EvenEdgeText.rich` takes any `InlineSpan`: mixed styles, tap recognizers, a large first letter, or a `WidgetSpan` for an indent.
-
-Put paragraphs that belong together in one `EvenEdgeText`, separated by `\n`, or by `\n\n` for a blank line.
+| Level | Changes | Choose it for |
+| --- | --- | --- |
+| `calm` (default) | Line breaks only | Phones, narrow columns, most text |
+| `natural` | Spacing too, a little | Wider columns that want a straighter edge |
+| `meticulous` | Spacing too, twice as much | The straightest edge, where spacing may show |
 
 ```dart
 EvenEdgeText(
@@ -30,91 +62,39 @@ EvenEdgeText(
 )
 ```
 
-| Level | Letter spacing | Word spacing | |
-| --- | --- | --- | --- |
-| `calm` (default) | untouched | untouched | Good breaks, a slightly ragged edge. Right for phones |
-| `natural` | ±10/1000 em | ±10% | A near straight edge. Loose and tight lines can show in narrow columns |
-| `meticulous` | ±20/1000 em | ±20% | The straightest edge, and spacing that shows more |
-
-At `natural` and `meticulous`, paragraphs in one `EvenEdgeText` share one right edge, and `maxTracking` and `maxWordSpacing` set your own limits.
-
-### Text that appears bit by bit
-
-Add to the end of the text and the lines above stay where they are. To have nothing move at all, pass the whole text from the start and give the part that is still to come a transparent colour: colours never change a line.
-
-### Swap a word for a widget
-
-A plain `WidgetSpan` counts as an unknown box, so swapping a word for one can move the lines. `EvenEdgeWidgetSpan` says which word it stands for, and the lines stay put:
-
-```dart
-EvenEdgeWidgetSpan(
-  text: TextSpan(text: 'lighthouse'),
-  builder: (context, word) => Highlight(child: Text.rich(word)),
-)
-```
-
-Draw the span the builder is given: it carries the paragraph's style and the line's spacing. Use one word per widget. If hyphenated words can be swapped, set `breakCompounds: false`, because a widget cannot be split over two lines.
-
-### Get the same lines in a painter
-
-```dart
-final layout = EvenEdgeLayout.of(span, maxWidth: size.width, options: options);
-final painter = TextPainter(text: layout.span, textDirection: TextDirection.ltr)
-  ..layout(maxWidth: size.width);
-```
-
-The same text gives the same lines, however it is cut into spans and whichever words are swapped for widgets. `layout.lines` says where each line starts and ends, how wide it is and how it is spaced.
-
-For text that is still being written, pass the last layout as `before`, as the widget does.
-
-Pass the complete style. A widget fills in what is missing from `DefaultTextStyle`, and Material's sets a letter spacing; `EvenEdgeLayout` cannot see that. Pass the same `textScaler` too.
-
 ## When it steps aside
 
-The text is laid out as by `Text` when:
+You get the lines of plain `Text` when:
 
-- `options` is `EvenEdgeOptions.off`
-- it is centered, justified, right-aligned or right-to-left
+- the text is centered, justified, right-aligned or right-to-left
 - it does not fit in `maxLines`, or its width is unbounded
 - the reader has set their own letter or word spacing in the system settings
+- `options` is `EvenEdgeOptions.off`
 
-A paragraph falls back on its own when it has a script other than Latin, a word or web address wider than the column, or no arrangement that works.
+One paragraph does so on its own when it has a script other than Latin, or a word wider than the column.
 
 ## Limits
 
 - The rules are for English. Other languages in Latin script work, without rules of their own.
+- It improves most widths, not every one. In some, a word is still left stranded.
 - There is no hyphenation.
-- A paragraph can look a little narrower than the one next to it.
 - While a column is dragged wider, a word now and then moves back down a line. Plain `Text` never does that.
-- At `natural` and `meticulous`, letter spacing switches off ligatures such as “fi” in the lines it touches, as everywhere in Flutter.
 
 ## Speed
 
-One 200-word paragraph, laid out again at a new width, default level, on an Apple silicon Mac:
+Laying out 200 words at a new width takes about 1 ms in Chrome on an Apple silicon Mac. A rebuild at the same width does no work.
 
-| | Median | 95% |
-| --- | --- | --- |
-| Web release build (CanvasKit), phone width | 0.7 ms | 0.7 ms |
-| Web release build (CanvasKit), tablet width | 0.6 ms | 0.6 ms |
+## More
 
-Results are cached, so a rebuild at the same width does no work.
+- [Guide](https://github.com/xcc3641/even_edge/blob/main/doc/guide.md): text that appears bit by bit, swapping a word for a widget, the same lines in your own painter, tests
+- [More kinds of text][demo], linked at the foot of the demo: dialogue, small and large sizes, hard cases
 
-## Example
+## Credits
 
-```sh
-cd example && flutter run -d chrome
-```
-
-## Tests
-
-`flutter test` lays out every text on the example's Cases page at widths from 260 to 694. It also compares 605 layouts of 55 paragraphs at the original's levels with what it returns for the same letter widths: the breaks are the same, and spacing agrees to a millionth. To export them again, with a checkout of Good Rag at 597f4a1:
-
-```sh
-node tool/parity/export.mjs <good-rag> > test/fixtures/parity.json
-```
-
-`flutter test --platform chrome test/platform_test.dart` checks the lines in a browser.
+`natural` and `meticulous` are a Flutter port of the English, left-aligned part of [Good Rag](https://github.com/jeanxcrj/good-rag) by Jean Chen ([goodrag.design](https://goodrag.design/)), used under the MIT License. The method is Jean Chen’s, and the default level grew out of it. This package is not affiliated with Good Rag.
 
 ## License
 
-MIT. Good Rag is © 2026 Jean Chen, MIT; its notice is in [NOTICE](NOTICE).
+MIT. Good Rag is © 2026 Jean Chen, MIT; its notice is in [NOTICE](https://github.com/xcc3641/even_edge/blob/main/NOTICE).
+
+[demo]: https://xcc3641.github.io/even_edge/
