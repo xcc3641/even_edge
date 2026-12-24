@@ -27,12 +27,13 @@ List<TextRange> awkwardWords(EvenEdgeLayout layout) {
     final last = above.last, first = below.first;
     final end = layout.text.substring(last.start, last.end);
     final start = layout.text.substring(first.start, first.end);
+    if (_dangling.hasMatch(end) ||
+        _number.hasMatch(end) && _unit.hasMatch(start)) {
+      found.add(last);
+    }
     if (lines[i + 1].endsParagraph && below.length == 1 ||
         !_pause.hasMatch(end) && _shortEnd.hasMatch(start)) {
       found.add(first);
-    } else if (_dangling.hasMatch(end) ||
-        _number.hasMatch(end) && _unit.hasMatch(start)) {
-      found.add(last);
     }
   }
   return found;

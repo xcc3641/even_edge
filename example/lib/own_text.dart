@@ -86,6 +86,10 @@ class _OwnTextState extends State<_OwnText> {
                       onPressed: () => _use(null),
                       child: const Text('Back to the sample'),
                     ),
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('Cancel'),
+                  ),
                   const SizedBox(width: 8),
                   FilledButton(
                     onPressed: () => _use(_text.text),

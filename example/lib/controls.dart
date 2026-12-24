@@ -75,9 +75,9 @@ class LevelNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(switch (level) {
-    EvenEdgeLevel.calm => 'Moves line breaks only',
-    EvenEdgeLevel.natural => 'Also adjusts spacing, a little',
-    EvenEdgeLevel.meticulous => 'Also adjusts spacing, twice as much',
+    EvenEdgeLevel.calm => 'Fewest stranded words, spacing untouched',
+    EvenEdgeLevel.natural => 'Straighter edge, spacing adjusted a little',
+    EvenEdgeLevel.meticulous => 'Straightest edge, spacing adjusted more',
   }, style: TextStyle(fontSize: 13, color: Look.of(context).quiet));
 }
 

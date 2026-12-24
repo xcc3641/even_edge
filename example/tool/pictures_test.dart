@@ -81,7 +81,7 @@ void main() {
       });
     }
 
-    for (final (shape, width) in const [('wide', 960.0), ('narrow', 331.0)]) {
+    for (final (shape, width) in const [('wide', 1000.0), ('narrow', 345.0)]) {
       testWidgets('levels, $name, $shape', (tester) async {
         final levels = [
           for (final level in EvenEdgeLevel.values) _Level(level, look),
@@ -91,7 +91,7 @@ void main() {
           '../doc/levels-$name-$shape.png',
           look,
           width: width,
-          scale: shape == 'wide' ? 1720 / 960 : 2,
+          scale: shape == 'wide' ? 1720 / 1000 : 2,
           child: shape == 'wide'
               ? Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -148,11 +148,12 @@ void main() {
 class _Level extends StatelessWidget {
   const _Level(this.level, this.look);
 
-  static const _width = 276.0;
+  static const _width = 290.0;
   static const _text =
-      '“Does it ever answer?” asked Tom, who lived at number nine. “Not in '
-      'words,” said the lamp lady. “It leans a little to the left. That is how '
-      'you know it has been listening.”';
+      'Nobody in the village would admit to owning the goat. It ate the '
+      'vicar’s hat on Monday, the bus timetable on Tuesday, and by Wednesday '
+      'it had started on the bandstand. “Somebody must have let it out,” said '
+      'the baker. Everybody looked at somebody else.';
 
   final EvenEdgeLevel level;
   final Look look;

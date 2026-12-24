@@ -31,7 +31,6 @@ class CasesPage extends StatelessWidget {
           pick: (v) => settings.set(() => settings.group = v),
         ),
         const SizedBox(height: 28),
-        if (settings.group == cases.keys.first) _Writing(settings, width),
         for (final c in cases[settings.group]!) ...[
           Text(
             c.plain ? '${c.name} (left as it is)' : c.name,
@@ -54,6 +53,7 @@ class CasesPage extends StatelessWidget {
           ],
           const SizedBox(height: 36),
         ],
+        if (settings.group == cases.keys.first) _Writing(settings, width),
         Align(
           alignment: Alignment.centerLeft,
           child: LinkText(
@@ -140,9 +140,12 @@ class _WritingState extends State<_Writing> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Transform.translate(
-          offset: const Offset(-8, 0),
-          child: LinkText('Written as you watch', onTap: _start),
+        Row(
+          children: [
+            const Text('Text that is still coming in'),
+            const SizedBox(width: 8),
+            LinkText('Play', onTap: _start),
+          ],
         ),
         SizedBox(
           width: widget.width,
