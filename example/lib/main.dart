@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'bench.dart';
 import 'cases_page.dart';
+import 'comparison.dart';
 import 'demo_page.dart';
 import 'look.dart';
+import 'page_frame.dart';
 import 'settings.dart';
 import 'story_page.dart';
 
@@ -25,7 +27,9 @@ class ExampleApp extends StatefulWidget {
 class _ExampleAppState extends State<ExampleApp> {
   late final _settings = Settings(
     Uri.base.queryParameters,
-    onPhone: MediaQueryData.fromView(View.of(context)).size.width < 600,
+    room: Comparison.roomOn(
+      PageFrame.roomIn(MediaQueryData.fromView(View.of(context)).size.width),
+    ),
   );
 
   @override

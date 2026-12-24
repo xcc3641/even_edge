@@ -20,7 +20,7 @@ import 'package:even_edge_example/settings.dart';
 const _frames = String.fromEnvironment('frames');
 
 Settings _set(String text, double width) =>
-    Settings({'width': '$width'}, onPhone: false)..text = text;
+    Settings({'width': '$width'}, room: 380)..text = text;
 
 void main() {
   setUpAll(() async {

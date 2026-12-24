@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:even_edge/even_edge.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -9,12 +11,15 @@ import 'passages.dart';
 /// Everything the controls change. Starts from the address bar and is written
 /// back to it, so a view can be linked to: `?width=343&font=sans`.
 class Settings extends ChangeNotifier {
-  Settings(Map<String, String> query, {required bool onPhone})
-    : _usualSize = onPhone ? 16 : 18,
-      _usualWidth = onPhone ? 340 : 380,
+  /// [room] is the widest a column can be.
+  Settings(Map<String, String> query, {required double room})
+    : this._(query, math.min(380, room));
+
+  /// About as many words on a line whatever the screen, so that the sample
+  /// shows the same thing on each.
+  Settings._(Map<String, String> query, this._usualWidth)
+    : _usualSize = (_usualWidth / 21.1 * 2).round() / 2,
       _width = double.tryParse(query['width'] ?? '')?.clamp(minWidth, maxWidth),
-      size = (double.tryParse(query['size'] ?? '') ?? (onPhone ? 16 : 18))
-          .clamp(minSize, maxSize),
       font = const {'sans': sans, 'round': round}[query['font']] ?? serif,
       level =
           EvenEdgeLevel.values.asNameMap()[query['level']] ??
@@ -22,6 +27,10 @@ class Settings extends ChangeNotifier {
       group = cases.containsKey(query['group'])
           ? query['group']!
           : cases.keys.first {
+    size = (double.tryParse(query['size'] ?? '') ?? _usualSize).clamp(
+      minSize,
+      maxSize,
+    );
     if (font == round) _fetchRound();
   }
 
@@ -31,7 +40,7 @@ class Settings extends ChangeNotifier {
   final double _usualSize;
   final double _usualWidth;
 
-  double size;
+  late double size;
   String font;
   EvenEdgeLevel level;
 

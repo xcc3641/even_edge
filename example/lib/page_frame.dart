@@ -27,13 +27,19 @@ class PageFrame extends StatefulWidget {
   /// The page itself, given how wide it is.
   final List<Widget> Function(BuildContext context, double room) builder;
 
+  static const _widest = 1000.0;
+
+  static double _sideOf(double window) => window < 600 ? 20 : 40;
+
+  /// How wide a page is in a [window] this wide.
+  static double roomIn(double window) =>
+      (window - _sideOf(window) * 2).clamp(0, _widest);
+
   @override
   State<PageFrame> createState() => _PageFrameState();
 }
 
 class _PageFrameState extends State<PageFrame> {
-  static const _widest = 1000.0;
-
   Timer? _still;
 
   Settings get settings => widget.settings;
@@ -69,8 +75,8 @@ class _PageFrameState extends State<PageFrame> {
         listenable: settings,
         builder: (context, _) => LayoutBuilder(
           builder: (context, constraints) {
-            final side = constraints.maxWidth < 600 ? 20.0 : 40.0;
-            final room = (constraints.maxWidth - side * 2).clamp(0.0, _widest);
+            final side = PageFrame._sideOf(constraints.maxWidth);
+            final room = PageFrame.roomIn(constraints.maxWidth);
             final wide = Comparison.isBeside(room);
             final page = SingleChildScrollView(
               child: Center(
