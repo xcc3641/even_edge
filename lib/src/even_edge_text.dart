@@ -8,7 +8,7 @@ import 'widget_span.dart';
 
 /// English text whose lines end where they read best.
 ///
-/// Takes what `Text` takes, but for `softWrap` and `textWidthBasis`, and draws it with `Text`. Only where lines end
+/// Takes what `Text` takes, except `softWrap` and `textWidthBasis`, and draws it with `Text`. Only where lines end
 /// differs, and with levels other than [EvenEdgeLevel.calm] the letter and word
 /// spacing too. The words, and what is copied or read aloud, stay the same.
 ///
