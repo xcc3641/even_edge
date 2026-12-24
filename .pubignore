@@ -8,9 +8,13 @@ pubspec.lock
 *.iml
 /coverage/
 
-# The picture in the README lives on GitHub; pub.dev finds it through the
-# repository field.
-/doc/
+# The pictures and the guide are read on GitHub. Only the one pub.dev shows by
+# itself has to come along.
+/doc/*
+!/doc/screenshot.png
 
-# Needs a copy of the original to run.
+# Only for working on the package.
+/.github/
 /tool/
+/example/tool/
+/README.zh-CN.md

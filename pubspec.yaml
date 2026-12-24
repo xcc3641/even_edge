@@ -3,9 +3,15 @@ description: >-
   Breaks lines of English text where they read best, for an even right edge and
   no word left alone. Works like Text, and never changes a word.
 version: 0.1.0
+# The demo. Change it with tool/demo_url.sh, which also fixes the READMEs.
 homepage: https://xcc3641.github.io/even_edge/
 repository: https://github.com/xcc3641/even_edge
 issue_tracker: https://github.com/xcc3641/even_edge/issues
+screenshots:
+  - description: >-
+      One paragraph as plain Text, with three words left stranded, and as
+      EvenEdgeText, with none.
+    path: doc/screenshot.png
 topics:
   - typography
   - text
