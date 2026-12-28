@@ -72,6 +72,34 @@ EvenEdgeText(
 )
 ```
 
+## 窄栏里让右边更满
+
+为了让一段的各行差不多长，`calm` 可能把整段排得比栏窄一点。栏很窄时（每行三十来个字符），右边会显得空。给它一个参差深度，各行就以整栏宽为准，行尾落在这个比例以内，具体落在哪里看句子怎么读顺：
+
+```dart
+EvenEdgeText(
+  text,
+  options: EvenEdgeOptions(ragDepth: 0.2),
+)
+```
+
+只有能避免段末单独掉一个词时，行尾才会缩得更多。排版上常用的深度是栏宽的五分之一到七分之一。只对 `calm` 有效。
+
+`calm` 还可以把某一行收紧一点，好让这一行多放下一个词：收词间空格、收字距，或两样一起收。只收不放，空格收到五分之一个字宽就不再收，其他行保持原样：
+
+```dart
+EvenEdgeText(
+  text,
+  options: EvenEdgeOptions(
+    ragDepth: 0.2,
+    maxWordSpacing: 20,
+    maxTracking: 10,
+  ),
+)
+```
+
+`maxWordSpacing` 的单位是空格宽度的百分比，`maxTracking` 的单位是千分之一个字宽。这样设时，在每行 35 个字符的栏里，明显没排满的行比普通 `Text` 少，掉队的词不到一半。
+
 ## 什么时候退回普通排版
 
 遇到这些情况，换行和 `Text` 一样：

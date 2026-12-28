@@ -70,6 +70,34 @@ EvenEdgeText(
 )
 ```
 
+## A fuller edge in a narrow column
+
+To even out a paragraph, `calm` may set all its lines a little narrower than the column. In a narrow column, with thirty-odd characters to a line, that can leave the right side looking bare. Give it a rag depth and the lines keep to the full width, ending anywhere within that share of it, wherever the sentence reads best:
+
+```dart
+EvenEdgeText(
+  text,
+  options: EvenEdgeOptions(ragDepth: 0.2),
+)
+```
+
+A line still ends further in when that saves the paragraph from a last line of one word. A fifth to a seventh of the width is what a typesetter allows. It works with `calm` only.
+
+`calm` can also draw a line in, a little, when that lets the line take one more word: its word spaces, its letters, or both. Nothing is ever let out, the spaces stop giving at a fifth of an em, and the other lines stay as they are:
+
+```dart
+EvenEdgeText(
+  text,
+  options: EvenEdgeOptions(
+    ragDepth: 0.2,
+    maxWordSpacing: 20,
+    maxTracking: 10,
+  ),
+)
+```
+
+`maxWordSpacing` is in percent of a space and `maxTracking` in 1/1000 em. With these, in a column of 35 characters, fewer lines fall well short of the edge than in plain `Text`, with fewer than half as many words stranded.
+
 ## When it steps aside
 
 You get the lines of plain `Text` when:
