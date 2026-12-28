@@ -1,3 +1,12 @@
+## 0.2.1
+
+* With `ragDepth`, lines fill the width first. A line used to be drawn in to
+  match a short one before it, and gave up a word for any break that read a
+  little better. Now each em short of the edge costs the same wherever it
+  falls, so a word moves down only where the break is worth the room. In a
+  column of 35 characters more lines reach the edge and fewer fall well short
+  of it, for a few more small words left at a line's end.
+
 ## 0.2.0
 
 * `EvenEdgeOptions.ragDepth`: with `calm`, the lines keep to the full width and
