@@ -94,10 +94,10 @@ class EvenEdgeOptions {
   final bool breakCompounds;
 
   /// How deep the ragged edge may run, as a share of the width (above 0, up
-  /// to 0.5). Lines then keep to the full width, and may end anywhere within
-  /// this much of the edge, wherever the sentence reads best. Further in costs
-  /// dearly, and is left for what matters most, such as a last line of one
-  /// word.
+  /// to 0.5). Lines then keep to the full width and fill it first: a line
+  /// gives a word to the next only where the break reads better for it, and
+  /// then ends within this much of the edge. Further in costs dearly, and is
+  /// left for what matters most, such as a last line of one word.
   ///
   /// Null lets the lines of a paragraph settle on a narrower width of their
   /// own. That evens them out, but in a narrow column it can leave the edge

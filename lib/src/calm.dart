@@ -16,13 +16,17 @@ const _stub = 5.0;
 const _short = 0.33;
 const _orphan = 60.0;
 
-// With a rag depth. A line that ends at the inner edge of the zone costs
-// [_deep], less than splitting "a | party" but more than most other breaks,
-// and one further in costs [_past] for each em squared beyond it. However
-// short, its length alone never costs as much as a last line of one word:
-// [_hollow].
+// With a rag depth. Every em a line stops short of the measure costs [_fill],
+// wherever in the paragraph it is, so a word moves down a line only when the
+// break it leaves is worth more than the room it takes. On top of that a line
+// that ends at the inner edge of the zone costs [_deep], and one further in
+// [_past] for each em squared beyond it. However short, its length alone
+// never costs as much as a last line of one word: [_hollow]. Lines are not
+// held to the length of the one before, which would draw a full line in to
+// match a short one.
+const _fill = 1.0;
 const _deep = 3.0;
-const _past = 3.0;
+const _past = 6.0;
 const _hollow = 45.0;
 
 /// How far short of its aim a line may stop while another word would fit.
@@ -65,8 +69,9 @@ double _bondCost(Bond bond) => switch (bond) {
 ///
 /// [held] are the ends of the first lines where those are settled already.
 /// With [open] more text is to come, and the last line is no last line yet.
-/// With [ragDepth] the lines keep to the measure, and end within that share
-/// of it wherever they read best, instead of settling on a width of their own.
+/// With [ragDepth] the lines keep to the measure and fill it first: a line
+/// gives a word to the next only for a break that reads better, and ends
+/// within that share of the measure.
 /// With [squeeze] a line may draw its word spaces in by that share of each,
 /// and with [track] its letters closer by that much of an em each, when that
 /// lets it take one more word. Nothing is ever let out.
@@ -242,7 +247,12 @@ class _Search {
           final part = short / zone;
           final beyond = math.max(0.0, short - zone) / em;
           cost +=
-              math.min(_deep * part * part + _past * beyond * beyond, _hollow) +
+              math.min(
+                _fill * short / em +
+                    _deep * part * part +
+                    _past * beyond * beyond,
+                _hollow,
+              ) +
               _bonds[b - 1];
         } else if (hold == null) {
           final far = math.max(0.0, off.abs() - _near);
@@ -253,7 +263,9 @@ class _Search {
           var c = at[s] + cost;
           if (a > 0) {
             final step = (w - long[s]) / em;
-            if (!last || step > 0) c += _jump * step * step;
+            if (zone.isInfinite && (!last || step > 0)) {
+              c += _jump * step * step;
+            }
             if (hold == null && _alike(to[before[s]], a)) c += _stack;
           }
           if (c < top) {

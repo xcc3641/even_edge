@@ -72,7 +72,7 @@ EvenEdgeText(
 
 ## A fuller edge in a narrow column
 
-To even out a paragraph, `calm` may set all its lines a little narrower than the column. In a narrow column, with thirty-odd characters to a line, that can leave the right side looking bare. Give it a rag depth and the lines keep to the full width, ending anywhere within that share of it, wherever the sentence reads best:
+To even out a paragraph, `calm` may set all its lines a little narrower than the column. In a narrow column, with thirty-odd characters to a line, that can leave the right side looking bare. Give it a rag depth and the lines keep to the full width and fill it first. A line gives a word to the next only where the break reads better for it, and then ends within that share of the width:
 
 ```dart
 EvenEdgeText(
