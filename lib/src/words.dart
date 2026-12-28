@@ -78,7 +78,7 @@ final _word = RegExp(
 );
 final _hyphen = RegExp(r'\p{L}[-\u2010](?=\p{L})', unicode: true);
 final _joiningDash = RegExp(
-  r'(?<=[\p{L}\p{N},.!?\u2019\u201D])\u2014(?=[\p{L}\p{N}\u2018\u201C])',
+  r'(?<=[\p{L}\p{N},.!?\u2019\u201D])\u2014(?=[\p{L}\p{N}])',
   unicode: true,
 );
 final _leadingLetters = RegExp(r'^\p{L}*', unicode: true);
