@@ -163,6 +163,135 @@ void main() {
     expect(natural, lessThan(before / 2));
   });
 
+  group('with a rag depth', () {
+    const deep = EvenEdgeOptions(ragDepth: 0.2);
+
+    ({double bare, int alone}) edge(EvenEdgeOptions options, double width) {
+      var bare = 0.0, alone = 0;
+      for (final text in paragraphs) {
+        final layout = EvenEdgeLayout.of(
+          TextSpan(text: text, style: _style),
+          maxWidth: width,
+          options: options,
+        );
+        for (final line in layout.lines) {
+          if (line.endsParagraph) {
+            final said = layout.text.substring(line.start, line.end).trim();
+            if (layout.lines.length > 1 && !said.contains(' ')) alone++;
+          } else {
+            bare += width - line.width;
+          }
+        }
+      }
+      return (bare: bare, alone: alone);
+    }
+
+    for (final width in [230.0, 260.0, 300.0]) {
+      test('the lines end nearer the edge at $width', () {
+        final before = edge(const EvenEdgeOptions(), width);
+        final after = edge(deep, width);
+        expect(after.bare, lessThan(before.bare));
+        expect(after.alone, lessThanOrEqualTo(before.alone));
+      });
+
+      test('what is planned is what is drawn at $width', () {
+        for (final text in paragraphs) {
+          final layout = EvenEdgeLayout.of(
+            TextSpan(text: text, style: _style),
+            maxWidth: width,
+            options: deep,
+          );
+          expect([
+            for (final (s, _) in _drawn(layout.span, width)) s,
+          ], _read(layout));
+        }
+      });
+    }
+
+    test('is a share of the width', () {
+      expect(() => EvenEdgeOptions(ragDepth: 0), throwsAssertionError);
+      expect(() => EvenEdgeOptions(ragDepth: 0.6), throwsAssertionError);
+      expect(deep, const EvenEdgeOptions(ragDepth: 0.2));
+      expect(deep, isNot(const EvenEdgeOptions()));
+      expect(deep.hashCode, isNot(const EvenEdgeOptions().hashCode));
+    });
+  });
+
+  group('with word spaces that may shrink', () {
+    const tight = EvenEdgeOptions(maxWordSpacing: 15);
+
+    for (final width in [230.0, 260.0, 300.0]) {
+      test('the column is fuller, and drawn as planned, at $width', () {
+        final most = 0.15 * _style.fontSize! * 0.25 + 0.1;
+        var bare = 0.0, plain = 0.0, drawnIn = 0;
+        for (final text in paragraphs) {
+          final span = TextSpan(text: text, style: _style);
+          final layout = EvenEdgeLayout.of(
+            span,
+            maxWidth: width,
+            options: tight,
+          );
+          expect([
+            for (final (s, _) in _drawn(layout.span, width)) s,
+          ], _read(layout));
+          for (final line in layout.lines) {
+            expect(line.letterSpacing, 0);
+            expect(line.wordSpacing, inInclusiveRange(-most, 0));
+            expect(line.width, lessThanOrEqualTo(width));
+            if (line.wordSpacing < 0) drawnIn++;
+            if (!line.endsParagraph) bare += width - line.width;
+          }
+          for (final line in EvenEdgeLayout.of(span, maxWidth: width).lines) {
+            expect(line.wordSpacing, 0);
+            if (!line.endsParagraph) plain += width - line.width;
+          }
+        }
+        expect(drawnIn, greaterThan(0));
+        expect(bare, lessThan(plain));
+      });
+    }
+  });
+
+  group('with letters that may draw closer', () {
+    const tight = EvenEdgeOptions(maxTracking: 10);
+
+    test('is off unless asked for', () {
+      expect(const EvenEdgeOptions().maxTracking, 0);
+      expect(tight.maxTracking, 10);
+      expect(tight, isNot(const EvenEdgeOptions()));
+    });
+
+    for (final width in [230.0, 260.0, 300.0]) {
+      test('the column is fuller, and drawn as planned, at $width', () {
+        final most = 10 / 1000 * _style.fontSize! + 1e-9;
+        var bare = 0.0, plain = 0.0, drawnIn = 0;
+        for (final text in paragraphs) {
+          final span = TextSpan(text: text, style: _style);
+          final layout = EvenEdgeLayout.of(
+            span,
+            maxWidth: width,
+            options: tight,
+          );
+          expect([
+            for (final (s, _) in _drawn(layout.span, width)) s,
+          ], _read(layout));
+          for (final line in layout.lines) {
+            expect(line.wordSpacing, 0);
+            expect(line.letterSpacing, inInclusiveRange(-most, 0));
+            expect(line.width, lessThanOrEqualTo(width));
+            if (line.letterSpacing < 0) drawnIn++;
+            if (!line.endsParagraph) bare += width - line.width;
+          }
+          for (final line in EvenEdgeLayout.of(span, maxWidth: width).lines) {
+            if (!line.endsParagraph) plain += width - line.width;
+          }
+        }
+        expect(drawnIn, greaterThan(0));
+        expect(bare, lessThan(plain));
+      });
+    }
+  });
+
   test('spacing stays inside the allowance', () {
     const natural = EvenEdgeLevel.natural;
     for (final options in const [

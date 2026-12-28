@@ -2,10 +2,12 @@ import 'package:flutter/foundation.dart';
 
 /// How the edge is evened out.
 enum EvenEdgeLevel {
-  /// With line breaks alone: letters and spaces are never touched. Lines end
-  /// where the sentence pauses if they can, and no word is left by itself at
-  /// the end. The edge stays a little ragged, but nothing looks worked on, so
-  /// this suits narrow columns.
+  /// With line breaks alone: letters and spaces are never touched, unless
+  /// [EvenEdgeOptions.maxTracking] or [EvenEdgeOptions.maxWordSpacing] let a
+  /// line draw in. Lines
+  /// end where the sentence pauses if they can, and no word is left by itself
+  /// at the end. The edge stays a little ragged, but nothing looks worked on,
+  /// so this suits narrow columns.
   calm(tracking: 0, wordSpacing: 0),
 
   /// The original's gentler level: a near straight edge, from up to 10/1000 em
@@ -36,7 +38,12 @@ class EvenEdgeOptions {
     double? maxTracking,
     double? maxWordSpacing,
     this.breakCompounds = true,
+    this.ragDepth,
   }) : assert(
+         ragDepth == null || (ragDepth > 0 && ragDepth <= 0.5),
+         'ragDepth is a share of the width, above 0 and up to 0.5',
+       ),
+       assert(
          maxTracking == null || (maxTracking >= 0 && maxTracking <= 20),
          'maxTracking is 0 to 20, in 1/1000 em',
        ),
@@ -61,22 +68,43 @@ class EvenEdgeOptions {
   final double? _maxWordSpacing;
 
   /// How far letter spacing may move from the text's own, either way, in
-  /// 1/1000 em (0 to 20). Defaults to the level's, and is always 0 with
-  /// [EvenEdgeLevel.calm].
-  double get maxTracking =>
-      level == EvenEdgeLevel.calm ? 0 : _maxTracking ?? level.tracking;
+  /// 1/1000 em (0 to 20). Defaults to the level's.
+  ///
+  /// With [EvenEdgeLevel.calm] the letters only ever draw closer, as the
+  /// spaces do with [maxWordSpacing]: in a line that can take one more word
+  /// that way, while the other lines stay as they are. Up to 10 does not
+  /// show.
+  double get maxTracking => _maxTracking ?? level.tracking;
 
   /// How far a word space may grow or shrink, in percent of a normal space
-  /// (0 to 20). Defaults to the level's, and is always 0 with
-  /// [EvenEdgeLevel.calm].
-  double get maxWordSpacing =>
-      level == EvenEdgeLevel.calm ? 0 : _maxWordSpacing ?? level.wordSpacing;
+  /// (0 to 20). Defaults to the level's.
+  ///
+  /// With [EvenEdgeLevel.calm] the spaces only ever shrink, in a line that
+  /// can take one more word that way, and the other lines stay as they are.
+  /// That fills the column better, most of all a narrow one, where a line
+  /// holds few words and each one left over leaves a gap. The spaces stop
+  /// giving at a fifth of an em, the least that typesetters leave between
+  /// two words, with what [maxTracking] takes counted in.
+  double get maxWordSpacing => _maxWordSpacing ?? level.wordSpacing;
 
   /// Whether a line may end after the hyphen of a compound ("well-known").
   ///
   /// Turn it off when words are swapped for `EvenEdgeWidgetSpan`s: a widget
   /// cannot be split over two lines, so a compound that was would jump.
   final bool breakCompounds;
+
+  /// How deep the ragged edge may run, as a share of the width (above 0, up
+  /// to 0.5). Lines then keep to the full width, and may end anywhere within
+  /// this much of the edge, wherever the sentence reads best. Further in costs
+  /// dearly, and is left for what matters most, such as a last line of one
+  /// word.
+  ///
+  /// Null lets the lines of a paragraph settle on a narrower width of their
+  /// own. That evens them out, but in a narrow column it can leave the edge
+  /// bare. A fifth to a seventh of the width is what a typesetter allows.
+  ///
+  /// With [EvenEdgeLevel.calm] only.
+  final double? ragDepth;
 
   @override
   bool operator ==(Object other) =>
@@ -85,9 +113,16 @@ class EvenEdgeOptions {
       other.level == level &&
       other.maxTracking == maxTracking &&
       other.maxWordSpacing == maxWordSpacing &&
-      other.breakCompounds == breakCompounds;
+      other.breakCompounds == breakCompounds &&
+      other.ragDepth == ragDepth;
 
   @override
-  int get hashCode =>
-      Object.hash(enabled, level, maxTracking, maxWordSpacing, breakCompounds);
+  int get hashCode => Object.hash(
+    enabled,
+    level,
+    maxTracking,
+    maxWordSpacing,
+    breakCompounds,
+    ragDepth,
+  );
 }

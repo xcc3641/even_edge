@@ -84,6 +84,7 @@ class Measured {
     required this.bonds,
     required this.em,
     this.indent = 0,
+    this.words = const [],
   });
 
   /// Width of each piece.
@@ -102,6 +103,10 @@ class Measured {
 
   /// Room taken before the first piece.
   final double indent;
+
+  /// Each piece in lower case, without its punctuation, to tell when a word
+  /// comes back. Empty when that is not looked at.
+  final List<String> words;
 
   int get length => widths.length;
 }

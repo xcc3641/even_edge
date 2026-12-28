@@ -209,22 +209,35 @@ void main() {
   });
 
   group('while things move', () {
-    test('text that grows leaves the lines above alone', () {
-      for (final text in paragraphs.where((p) => p.length > 80).take(12)) {
-        EvenEdgeLayout? before;
-        var places = <int>[];
-        for (var end = 1; end <= text.length; end++) {
-          final layout = _lay(text.substring(0, end), 343, before: before);
-          final now = _places(layout);
-          for (final (i, line) in places.indexed) {
-            // The last line may hand words on to a new one, never back.
-            expect(now[i], line == places.last ? anyOf(line, line + 1) : line);
+    for (final (name, options) in const [
+      ('', EvenEdgeOptions()),
+      (', with spaces drawn in', EvenEdgeOptions(maxWordSpacing: 15)),
+    ]) {
+      test('text that grows leaves the lines above alone$name', () {
+        for (final text in paragraphs.where((p) => p.length > 80).take(12)) {
+          EvenEdgeLayout? before;
+          var places = <int>[];
+          for (var end = 1; end <= text.length; end++) {
+            final layout = _lay(
+              text.substring(0, end),
+              343,
+              options: options,
+              before: before,
+            );
+            final now = _places(layout);
+            for (final (i, line) in places.indexed) {
+              // The last line may hand words on to a new one, never back.
+              expect(
+                now[i],
+                line == places.last ? anyOf(line, line + 1) : line,
+              );
+            }
+            before = layout;
+            places = now;
           }
-          before = layout;
-          places = now;
         }
-      }
-    });
+      });
+    }
 
     test('text shown bit by bit in colour does not move at all', () {
       final text = paragraphs.first;

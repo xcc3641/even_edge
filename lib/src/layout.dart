@@ -257,6 +257,8 @@ class _MeasuredText {
   }
 
   /// Room given up when the lines do not come out as planned.
+  static final _marks = RegExp(r'[^\p{L}\p{N}]', unicode: true);
+
   static const _slack = [1.0, 3.0, 5.0, 7.0, 14.0, 24.0];
 
   /// The same for lines that are not spaced, which come out as measured.
@@ -294,6 +296,9 @@ class _MeasuredText {
                   if (growth.ends.contains(piece.end)) i + 1,
               ],
               open: p.start < growth.from && growth.from <= p.end,
+              ragDepth: options.ragDepth,
+              squeeze: options.maxWordSpacing / 100,
+              track: options.maxTracking / 1000,
             );
           } else {
             solvers[i] = ParagraphSolver(measured, measure, options);
@@ -357,6 +362,7 @@ class _MeasuredText {
     Set<int> failed,
   ) {
     final fits = [for (final lines in set) ...?lines];
+    final calm = options.level == EvenEdgeLevel.calm;
     for (var pass = 0; ; pass++) {
       final built = _build(fits, maxWidth);
       final metrics = built.computeLineMetrics();
@@ -389,7 +395,8 @@ class _MeasuredText {
           );
           pins.add(f);
           final miss = width - f.target;
-          if (pass == 3 || f.fillAt < 0 || miss.abs() < 0.3) continue;
+          // A calm line is set as measured, and lands where it was planned.
+          if (calm || pass == 3 || f.fillAt < 0 || miss.abs() < 0.3) continue;
           final letters = letterCount(source.text.substring(f.start, f.end));
           final spacing = (f.letterSpacing - miss / letters)
               .clamp(-limit, limit)
@@ -564,6 +571,10 @@ class _MeasuredText {
           for (final x in pieces) letterCount(text.substring(x.start, x.end)),
         ],
         bonds: [for (final x in pieces) x.bond],
+        words: [
+          for (final x in pieces)
+            text.substring(x.start, x.end).toLowerCase().replaceAll(_marks, ''),
+        ],
         em: _emOf(from, p.end),
         indent: left.first,
       ),
