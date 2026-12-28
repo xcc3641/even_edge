@@ -278,16 +278,43 @@ class _RenderRag extends RenderBox
     // Inline widgets are laid out with the text. When they turn out another
     // size than the lines were worked out for, once more with that size.
     final widgets = _readWidgets(child);
-    if (!listEquals(widgets, _widgets)) {
+    if (!_alike(widgets, _widgets)) {
       final asked = _widgets;
       _widgets = widgets;
-      if (!mapEquals(setup.widths(asked), setup.widths(widgets))) {
+      if (!_sameWidths(setup.widths(asked), setup.widths(widgets))) {
         runLayoutCallback();
         child = this.child!..layout(constraints, parentUsesSize: true);
       }
     }
     size = constraints.constrain(child.size);
   }
+
+  // Read back off the paragraph, a size is a hair off the one it was given,
+  // and not the same hair twice.
+  static const _hair = 0.01;
+
+  static bool _alike(
+    List<PlaceholderDimensions> a,
+    List<PlaceholderDimensions> b,
+  ) {
+    if (a.length != b.length) return false;
+    for (final (i, x) in a.indexed) {
+      final y = b[i];
+      if ((x.size.width - y.size.width).abs() > _hair ||
+          (x.size.height - y.size.height).abs() > _hair ||
+          x.alignment != y.alignment ||
+          x.baseline != y.baseline) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  static bool _sameWidths(Map<int, double> a, Map<int, double> b) =>
+      a.length == b.length &&
+      a.entries.every(
+        (e) => ((b[e.key] ?? double.nan) - e.value).abs() <= _hair,
+      );
 
   List<PlaceholderDimensions> _readWidgets(RenderBox child) {
     RenderParagraph? paragraph;
