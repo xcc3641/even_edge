@@ -1,3 +1,16 @@
+## 0.2.2
+
+* With `ragDepth`, no line is emptied to fill the others. How short a line
+  fell stopped counting past a point, so a paragraph could leave two words on
+  its first line and fill the rest. Now the further in a line ends the more it
+  costs, without end, and room that has to be left is shared out over the
+  lines.
+* `calm` holds a name together more: a break between two capitalised words in
+  mid-sentence, as in “Four Socks | Campground”, costs as much as one after
+  “the”.
+* `calm` keeps the same word from opening two lines running, or closing them,
+  where it used to let that pass for little.
+
 ## 0.2.1
 
 * With `ragDepth`, lines fill the width first. A line used to be drawn in to
