@@ -234,6 +234,38 @@ void main() {
       }
     });
 
+    test('the line an indent opens is not the one left short', () {
+      const options = EvenEdgeOptions(ragDepth: 0.2, breakCompounds: false);
+      const text =
+          'Loch stood on a wooden chair at the favorite neighborhood sushi '
+          'spot in The District. He puffed out his chest with a big smirk.';
+      for (final width in <double>[168, 170, 172, 174, 176]) {
+        final layout = EvenEdgeLayout.of(
+          TextSpan(
+            style: _style,
+            children: [
+              WidgetSpan(child: SizedBox(width: _style.fontSize! * 1.5)),
+              const TextSpan(text: text),
+            ],
+          ),
+          maxWidth: width,
+          options: options,
+        );
+        final first = layout.lines.first;
+        final next = layout.text.substring(first.end).trimLeft().split(' ')[0];
+        final word = TextPainter(
+          text: TextSpan(text: ' $next', style: _style),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        expect(
+          first.width + word.width,
+          greaterThan(width),
+          reason: '$width: ${_read(layout)}',
+        );
+        word.dispose();
+      }
+    });
+
     test('is a share of the width', () {
       expect(() => EvenEdgeOptions(ragDepth: 0), throwsAssertionError);
       expect(() => EvenEdgeOptions(ragDepth: 0.6), throwsAssertionError);

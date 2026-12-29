@@ -23,10 +23,14 @@ const _orphan = 60.0;
 // [_past] for each em squared beyond it, with no end to it: room that has to
 // be left is shared out over the lines, where a cost that stopped growing
 // would empty one line to fill the rest. Lines are not held to the length of
-// the one before, which would draw a full line in to match a short one.
+// the one before, which would draw a full line in to match a short one. The
+// first line is already short by its indent on the left, and [_lead] of that
+// counts as room left on the right, so the line that opens a paragraph is not
+// the one chosen to stop early.
 const _fill = 1.0;
 const _deep = 3.0;
 const _past = 6.0;
+const _lead = 0.5;
 
 /// How far short of its aim a line may stop while another word would fit.
 const _reach = 7.0;
@@ -244,7 +248,8 @@ class _Search {
         } else if (hold == null && zone.isFinite) {
           final short = measure - w;
           final part = short / zone;
-          final beyond = math.max(0.0, short - zone) / em;
+          final lead = a == 0 ? _lead * text.indent : 0.0;
+          final beyond = math.max(0.0, short + lead - zone) / em;
           cost +=
               _fill * short / em +
               _deep * part * part +
