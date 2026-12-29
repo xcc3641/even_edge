@@ -81,7 +81,7 @@ EvenEdgeText(
 )
 ```
 
-A line still ends further in when that saves the paragraph from a last line of one word. A fifth to a seventh of the width is what a typesetter allows. It works with `calm` only.
+A line still ends further in when that saves the paragraph from a last line of one word, but the further in, the dearer: room that has to be left is shared out over the lines, and no line is emptied to fill the rest. A fifth to a seventh of the width is what a typesetter allows. It works with `calm` only.
 
 `calm` can also draw a line in, a little, when that lets the line take one more word: its word spaces, its letters, or both. Nothing is ever let out, the spaces stop giving at a fifth of an em, and the other lines stay as they are:
 

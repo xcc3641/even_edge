@@ -208,6 +208,32 @@ void main() {
       });
     }
 
+    test('no line is emptied to fill the others', () {
+      const options = EvenEdgeOptions(ragDepth: 0.2, breakCompounds: false);
+      for (final text in [
+        '“That pot has no cracks!” Piper exclaimed, her adventurous spirit '
+            'returning. “Mochi, clear the runway!”',
+        'Suddenly, a loud sound echoed through the air. Chugga-chugga, '
+            'chugga-chugga, toot!',
+      ]) {
+        for (var width = 120.0; width <= 400; width += 4) {
+          final layout = EvenEdgeLayout.of(
+            TextSpan(text: text, style: _style),
+            maxWidth: width,
+            options: options,
+          );
+          for (final line in layout.lines) {
+            if (line.endsParagraph) continue;
+            expect(
+              line.width,
+              greaterThan(width * 0.3),
+              reason: '$width: ${_read(layout)}',
+            );
+          }
+        }
+      }
+    });
+
     test('is a share of the width', () {
       expect(() => EvenEdgeOptions(ragDepth: 0), throwsAssertionError);
       expect(() => EvenEdgeOptions(ragDepth: 0.6), throwsAssertionError);

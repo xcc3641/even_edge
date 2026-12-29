@@ -20,14 +20,13 @@ const _orphan = 60.0;
 // wherever in the paragraph it is, so a word moves down a line only when the
 // break it leaves is worth more than the room it takes. On top of that a line
 // that ends at the inner edge of the zone costs [_deep], and one further in
-// [_past] for each em squared beyond it. However short, its length alone
-// never costs as much as a last line of one word: [_hollow]. Lines are not
-// held to the length of the one before, which would draw a full line in to
-// match a short one.
+// [_past] for each em squared beyond it, with no end to it: room that has to
+// be left is shared out over the lines, where a cost that stopped growing
+// would empty one line to fill the rest. Lines are not held to the length of
+// the one before, which would draw a full line in to match a short one.
 const _fill = 1.0;
 const _deep = 3.0;
 const _past = 6.0;
-const _hollow = 45.0;
 
 /// How far short of its aim a line may stop while another word would fit.
 const _reach = 7.0;
@@ -43,7 +42,7 @@ const _tight = 1.0;
 const _thin = 0.2;
 
 /// Two lines running that begin with the same word, or end with it.
-const _stack = 3.0;
+const _stack = 6.0;
 
 double _bondCost(Bond bond) => switch (bond) {
   Bond.pause => 0,
@@ -51,7 +50,7 @@ double _bondCost(Bond bond) => switch (bond) {
   Bond.dash => 0.4,
   Bond.medium => 1.4,
   Bond.preposition => 1.8,
-  Bond.name => 2.4,
+  Bond.name => 6,
   Bond.head => 2.8,
   Bond.strong => 4.5,
   Bond.tail => 5.5,
@@ -247,12 +246,9 @@ class _Search {
           final part = short / zone;
           final beyond = math.max(0.0, short - zone) / em;
           cost +=
-              math.min(
-                _fill * short / em +
-                    _deep * part * part +
-                    _past * beyond * beyond,
-                _hollow,
-              ) +
+              _fill * short / em +
+              _deep * part * part +
+              _past * beyond * beyond +
               _bonds[b - 1];
         } else if (hold == null) {
           final far = math.max(0.0, off.abs() - _near);
