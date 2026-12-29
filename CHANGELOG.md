@@ -1,3 +1,10 @@
+## 0.2.3
+
+* With `ragDepth`, the line that opens an indented paragraph is no longer the
+  one chosen to stop early. Half its indent counts as room left on the right,
+  so where a line has to end short it is one further down, not the first,
+  which is already short on the left.
+
 ## 0.2.2
 
 * With `ragDepth`, no line is emptied to fill the others. How short a line
